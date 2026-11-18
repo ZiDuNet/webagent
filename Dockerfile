@@ -1,4 +1,4 @@
-FROM registry.cn-shanghai.aliyuncs.com/4dbim_public/node:24.22.3-slim AS build
+FROM registry-vpc.cn-shanghai.aliyuncs.com/4dbim_public/node:24.22.3-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/package.json
@@ -18,7 +18,7 @@ COPY scripts/ scripts/
 RUN npm run typecheck && npm test && npm run build
 
 # 单镜像：Node 后端统一托管 /api/agent、/api/control、/admin/ 与 /chat/
-FROM registry.cn-shanghai.aliyuncs.com/4dbim_public/node:24.22.3-slim AS app
+FROM registry-vpc.cn-shanghai.aliyuncs.com/4dbim_public/node:24.22.3-slim AS app
 ENV NODE_ENV=production \
     HOME=/tmp \
     WEBAGENT_BIND_HOST=0.0.0.0 \
