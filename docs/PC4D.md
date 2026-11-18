@@ -2,6 +2,37 @@
 
 本分支将 PC4D 接入集中在 `server/src/integrations/pc4d/`。框架默认不加载此连接器；开启后才注册业务身份交换、项目工具和 HTML 预览路由。正式 Chat 组件仍位于 `chat/`，本轮未修改；业务 Web、大屏和微信小程序在业务仓库实现各自界面。
 
+## 统一接入标准
+
+无论大屏、管理后台、小程序还是独立 Chat，接入只依赖两条凭据：
+
+1. **`baseUrl`**：WebAgent 后端根地址（如 `https://agent.example.com`）。同源反向代理时可留空，前端改用相对路径 `/api/…`。
+2. **`accessToken`**：渠道接入 Token（`wa_…`），请求头 `Authorization: Bearer <wa_…>`，由它决定使用哪个助手。
+
+渠道一共 4 个：
+
+| channel | 端 | 接入方式 | 业务身份 |
+| --- | --- | --- | --- |
+| `screen` | 大屏 | `POST /api/integrations/pc4d/exchange` | 不带业务 access_token，公开、按 PID 共享 |
+| `web` | 管理后台 | `POST /api/integrations/pc4d/exchange` | 带业务 access_token，核验真实用户 |
+| `miniprogram` | 小程序 | `POST /api/integrations/pc4d/exchange` | 带业务 access_token，核验真实用户 |
+| `chat` | 独立 Chat / 第三方前端 | 直接 `Authorization: Bearer <wa_…>` 调 `/api/agent/*`，不走 exchange | 匿名访客，无 PID / 业务用户 |
+
+后端强制校验：
+
+- 不带 Token → 401；Token 停用 / 删除 → 401。
+- `Token.channel !== 请求体.channel` → 403「接入 Token 与请求端不匹配」。因此大屏 Token 拿到小程序或后台用会被直接挡掉，跨端不可用。
+- Token 决定助手（`assistant_id`），channel 决定身份解析与能力：`screen` 公开按 PID 共享，`web` / `miniprogram` 按「PID + 用户」隔离。
+
+前端约定：
+
+- 浏览器端只读 `window.__PC4D_AGENT__.baseUrl` 与 `window.__PC4D_AGENT__.accessToken` 两个字段，不做按 channel 自动选 token。
+- 由服务端按路径注入单个 token：koa 对 `/pc/v/datascreen/*` 注入 screen Token，其余 `/pc/v/*`（管理后台）注入 web Token。
+- 小程序不经过 react 壳，在自身代码里用同样的 `baseUrl + accessToken` 标准调 exchange。
+- `wa_…` 是客户端持有的渠道凭据，会出现在公开大屏前端；`screen` 渠道 Token 必须只绑定只读助手与只读工具。交换成功后前端改用短期凭据 `pc4d_…`，后续请求不再携带 `wa_…`。
+
+部署要拿的东西：渠道不用手动建，`WEBAGENT_PC4D_ENABLED=1` 首次启动自动建好 3 个助手和 3 个渠道 Token；之后从「接入与安全」复制 3 个 `wa_…`（screen / web / miniprogram）和 Agent 公网 `baseUrl` 填到业务端（koa `config.local.json` / 环境变量；小程序配置）。详见下方「启动和配置」与「身份交换」。
+
 ## 启动和配置
 
 在已有 `.env` 中启用：

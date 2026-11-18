@@ -13,6 +13,15 @@
 
 Node 系统可同进程嵌入，其他语言可保留现有业务后端，通过同源代理与 HTTP / MCP 接入。SSO 不是必需条件；仅在确实需要跨系统登录时再做认证适配。
 
+### 统一接入标准
+
+无论大屏、管理后台、小程序还是独立 Chat，统一用两条凭据接入：
+
+1. `baseUrl`：WebAgent 后端根地址；同源反向代理时可留空，前端走相对路径 `/api/…`。
+2. `accessToken`（`wa_…`）：请求头 `Authorization: Bearer <wa_…>`，由它决定使用哪个助手。
+
+渠道 4 个：`screen`（大屏，公开按 PID 共享）、`web`（管理后台，核验业务用户）、`miniprogram`（小程序，核验业务用户）走 `POST /api/integrations/pc4d/exchange`；`chat`（独立 Chat / 第三方前端）直接调 `/api/agent/*`。后端强制 `token.channel == 请求 channel`，跨端使用会 403；Token 决定助手，channel 决定身份解析。浏览器端只读 `window.__PC4D_AGENT__.baseUrl` 与 `accessToken`，由业务后端按路径注入对应 token。完整说明见 [PC4D 接入](PC4D.md)。
+
 ## 2. 后端嵌入与原生 Tool
 
 `server/src/sdk.ts` 导出 `createWebAgent`、`ToolSpec`、`IdentityAdapter` 等。workspace 构建后从 `@webagent/server` 导入；当前服务包为内部包，跨仓库使用应先按组织要求打包或引用，不声称已发布到公共 npm。
