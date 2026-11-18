@@ -256,7 +256,13 @@ export function adminRoutes(app: FastifyInstance, context: { store: Store; auth:
   });
   for (const method of ["POST", "PUT"] as const) app.route({ method, url: `${api}/admin/providers${method === "PUT" ? "/:id" : ""}`, handler: async (request, reply) => {
     const previous = method === "PUT" ? store.provider(Number((request.params as Row).id)) : undefined; if (method === "PUT" && !previous) throw new AppError("供应商不存在", 404);
-    const values = providerSchema.parse({ ...previous, ...request.body as Row }); const url = safeUrl(values.base_url); if (url.search) throw new AppError("Base URL 不应包含查询参数", 422);
+    const values = providerSchema.parse({ ...previous, ...request.body as Row });
+    if (/^wss?:\/\//i.test(values.base_url)) {
+      let parsed: URL; try { parsed = new URL(values.base_url); } catch { throw new AppError("WS 地址不是有效的 URL", 422); }
+      if (parsed.search) throw new AppError("Base URL 不应包含查询参数", 422);
+    } else {
+      const url = safeUrl(values.base_url); if (url.search) throw new AppError("Base URL 不应包含查询参数", 422);
+    }
     providerHeaders({ ...values, api_key: "" });
     const data = { ...values, base_url: values.base_url.trim().replace(/\/+$/, ""), api_key: encrypt(values.clear_api_key ? "" : values.api_key?.trim() || previous?.api_key || "") };
     const row = previous ? store.config.updateProvider(Number(previous.id), data) : store.config.insertProvider(data); if (!previous) reply.code(201); return { provider: publicProvider({ ...row, api_key: data.api_key ? decrypt(data.api_key) : "" }) };

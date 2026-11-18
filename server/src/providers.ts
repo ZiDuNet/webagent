@@ -8,7 +8,9 @@ import { storagePaths } from "./storage-paths.js";
 
 export const kinds = ["chat", "vision", "asr", "asr_realtime", "tts", "tts_realtime", "image_generation", "decision", "embedding", "rerank"] as const;
 export const classifyModel = (id: string) => /decision|systemone|typesafe\/jev|laya/i.test(id) ? "decision" : /tts|text-to-speech/i.test(id) ? (/real.?time/i.test(id) ? "tts_realtime" : "tts") : /asr|whisper|transcrib|speech-to-text|\bstt\b/i.test(id) ? (/real.?time/i.test(id) ? "asr_realtime" : "asr") : /rerank/i.test(id) ? "rerank" : /embed|bge-|gte-/i.test(id) ? "embedding" : /dall-e|gpt-image|image-generation|imagen|flux|seedream/i.test(id) ? "image_generation" : /vision|[-/]vl|gpt-4o|gpt-4\.1|gpt-5|gemini|claude/i.test(id) ? "vision" : "chat";
-export const requiresKey = (provider: Row) => !["127.0.0.1", "localhost", "[::1]"].includes(safeUrl(provider.base_url).hostname);
+export const requiresKey = (provider: Row) => {
+  try { return !["127.0.0.1", "localhost", "[::1]"].includes(new URL(provider.base_url).hostname); } catch { return false; }
+};
 export function providerHeaders(provider: Row) {
   const headers: Record<string, string> = { Accept: "application/json" };
   for (const [key, value] of Object.entries(provider.extra_headers || {})) {
@@ -51,7 +53,10 @@ export async function requestJson(url: string, options: RequestInit = {}, maximu
     throw new AppError(`连接远端失败${code ? `（${code}）` : ""}，请检查网络或供应商地址`, 502);
   }
   let payload: Row;
-  try { payload = JSON.parse(raw.toString("utf8")); } catch { throw new AppError(`远端返回非 JSON 数据（HTTP ${response.status}）`, 502); }
+  try { payload = JSON.parse(raw.toString("utf8")); } catch {
+    const preview = raw.toString("utf8").replace(/\s+/g, " ").trim().slice(0, 400);
+    throw new AppError(`远端返回非 JSON 数据（HTTP ${response.status}）${preview ? `：${preview}` : ""}`, 502);
+  }
   if (!response.ok || payload.success === false) {
     const error = new AppError(`远端 HTTP ${response.status}：${String(payload.error?.message || payload.message || payload.detail || "请求失败").slice(0, 350)}`, response.status >= 500 ? 502 : 400) as AppError & { retryAfterMs?: number };
     const retryAfter = Number(response.headers.get("retry-after"));

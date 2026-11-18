@@ -47,6 +47,11 @@ export function asrConfig(model: Row, provider: Row) {
   const options = model.extra_params?._asr || {};
   let protocol = options.protocol || "auto";
   if (protocol === "auto") protocol = model.model_kind === "asr_realtime" || /real.?time/i.test(model.model_id) ? "realtime" : /qwen.*asr/i.test(model.model_id) ? (/\/api\/v1/.test(provider.base_url) || /qwen-audio-3\./i.test(model.model_id) ? "dashscope" : "chat_audio") : "transcriptions";
+  if (protocol === "funasr") {
+    const endpoint = String(options.endpoint || provider.base_url || "").trim();
+    if (!/^wss?:\/\//i.test(endpoint)) throw new AppError("FunASR 需要 ws/wss 端点，请在供应商 Base URL 或模型端点中填写", 422);
+    return { protocol, endpoint, language: options.language || "zh", data_format: options.data_format || "base64", hotwords: String(options.hotwords || ""), itn: options.itn !== false };
+  }
   if (!["transcriptions", "realtime", "dashscope", "chat_audio"].includes(protocol)) throw new AppError("不支持的 STT 协议", 422);
   const nativePath = "/api/v1/services/aigc/multimodal-generation/generation";
   const fallback = protocol === "transcriptions" ? `${provider.base_url}/audio/transcriptions` : protocol === "chat_audio" ? `${provider.base_url}/chat/completions` : protocol === "realtime" ? "/api-ws/v1/realtime" : provider.base_url.endsWith(nativePath) ? provider.base_url : nativePath;
@@ -119,6 +124,20 @@ export class Speech {
         });
         this.providers.record(model, "asr", {}, context.sessionId, context.username, Date.now() - started);
         return { text: text.trim(), protocol: "realtime", latency_ms: Date.now() - started };
+      } catch (error) {
+        this.providers.record(model, "asr", {}, context.sessionId, context.username, Date.now() - started, "error", error instanceof Error ? error.message : "语音识别失败");
+        throw error;
+      }
+    }
+    if (options.protocol === "funasr") {
+      try {
+        const pcm = pcmFromWav(input.bytes);
+        requestSignal.throwIfAborted();
+        const stream = await this.openFunAsr(provider, options, () => {}, requestSignal);
+        stream.append(pcm);
+        const text = await stream.finish();
+        this.providers.record(model, "asr", {}, context.sessionId, context.username, Date.now() - started);
+        return { text: text.trim(), protocol: "funasr", latency_ms: Date.now() - started };
       } catch (error) {
         this.providers.record(model, "asr", {}, context.sessionId, context.username, Date.now() - started, "error", error instanceof Error ? error.message : "语音识别失败");
         throw error;
@@ -197,9 +216,61 @@ export class Speech {
       throw error;
     }
   }
+  private async openFunAsr(provider: Row, options: Row, onPartial: (text: string) => void, signal: AbortSignal) {
+    const socket = new WebSocket(options.endpoint, { headers: providerHeaders(provider), handshakeTimeout: 10000, maxPayload: 2 * 1024 * 1024, followRedirects: false });
+    let readyResolve!: () => void; let readyReject!: (error: Error) => void;
+    const ready = new Promise<void>((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
+    let transcript = ""; let closed = false; let failure: Error | undefined; let finishResolve!: (value: string) => void; let finishReject!: (error: Error) => void;
+    const finished = new Promise<string>((resolve, reject) => { finishResolve = resolve; finishReject = reject; });
+    void ready.catch(() => {}); void finished.catch(() => {});
+    const fail = (error: Error) => { if (failure) return; failure = error; readyReject(error); finishReject(error); socket.terminate(); };
+    const aborted = () => fail(new AppError("FunASR 识别已取消", 499));
+    signal.addEventListener("abort", aborted, { once: true });
+    socket.on("open", () => {
+      socket.send(JSON.stringify({
+        mode: "2pass",
+        wav_name: "wa",
+        is_speaking: true,
+        wav_format: "pcm",
+        chunk_size: [8, 8, 4],
+        audio_fs: 16000,
+        hotwords: options.hotwords || "",
+        itn: options.itn !== false,
+      }));
+      readyResolve();
+    });
+    socket.on("message", (raw) => {
+      try {
+        const event = JSON.parse(raw.toString());
+        if (event.error || event.code) return fail(new AppError(String(event.error?.message || event.message || event.error || "FunASR 返回错误"), 502));
+        const text = typeof event.text === "string" ? event.text : "";
+        if (event.mode === "2pass-online" && text) onPartial(text);
+        if (event.mode === "2pass-offline" && text) transcript = text;
+        if (event.is_final || event.is_end) { closed = true; finishResolve(transcript.trim()); socket.close(); }
+      } catch { fail(new AppError("FunASR 返回无效数据", 502)); }
+    });
+    socket.on("error", () => fail(new AppError("FunASR WebSocket 连接失败，请核对端点与网络", 502)));
+    socket.on("close", () => { if (!closed && !failure) fail(new AppError("FunASR 服务提前断开，未返回识别结果", 502)); });
+    const readyTimeout = setTimeout(() => fail(new AppError("FunASR 初始化超时", 504)), 15000);
+    try { await ready; } finally { clearTimeout(readyTimeout); }
+    return {
+      append(pcm: Buffer) {
+        if (failure) throw failure;
+        for (let offset = 0; offset < pcm.length; offset += 3200) socket.send(pcm.subarray(offset, offset + 3200));
+      },
+      async finish() {
+        signal.throwIfAborted();
+        socket.send(JSON.stringify({ is_speaking: false }));
+        const timeout = setTimeout(() => fail(new AppError("FunASR 识别超时", 504)), 60000);
+        try { return await finished; } finally { clearTimeout(timeout); signal.removeEventListener("abort", aborted); }
+      },
+      close() { signal.removeEventListener("abort", aborted); if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) socket.terminate(); },
+    };
+  }
   async openAsrRealtime(model: Row, language: string, onPartial: (text: string) => void, signal: AbortSignal) {
     const provider = this.providers.connection(model.provider_id);
     const options = asrConfig(model, provider);
+    if (options.protocol === "funasr") return this.openFunAsr(provider, options, onPartial, signal);
     if (options.protocol !== "realtime") throw new AppError("当前 STT 模型未配置实时协议", 422);
     const target = wsEndpoint(provider, model, { endpoint: options.endpoint }, "/api-ws/v1/realtime");
     const socket = new WebSocket(target, { headers: { ...providerHeaders(provider), "OpenAI-Beta": "realtime=v1" }, handshakeTimeout: 10000, maxPayload: 2 * 1024 * 1024, followRedirects: false });
