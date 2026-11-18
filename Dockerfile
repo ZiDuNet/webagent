@@ -16,6 +16,7 @@ COPY admin/ admin/
 COPY chat/ chat/
 COPY scripts/ scripts/
 RUN npm run typecheck && npm test && npm run build
+RUN npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
 # 单镜像：Node 后端统一托管 /api/agent、/api/control、/admin/ 与 /chat/
 FROM registry.cn-shanghai.aliyuncs.com/4dbim_public/node:24.22.3-slim AS app
