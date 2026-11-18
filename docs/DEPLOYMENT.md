@@ -43,6 +43,26 @@ npm start
 
 供应商 Key 等运行配置在后台维护；不把真实 Key 写入仓库、截图、镜像 build args 或 README。
 
+### 2.1 生产运行时配置 `server/runtime.config.json`
+
+当 `NODE_ENV=production` 时，后端启动会先读取随镜像打包的 `server/runtime.config.json`，并把其中显式出现的字段覆盖到 `process.env`，因此它可以**覆盖 K8s ConfigMap / Secret 注入的历史环境变量**，作为生产的唯一运行时配置真相源。未写入的字段仍回退到环境变量与代码默认值，保持向后兼容。
+
+```json
+{
+  "WEBAGENT_BIND_HOST": "0.0.0.0",
+  "WEBAGENT_UI_ORIGINS": "*",
+  "WEBAGENT_COOKIE_SECURE": "1",
+  "WEBAGENT_SECRET_KEY": "真实 32 字节随机密钥（上线后不可变更）",
+  "WEBAGENT_CONTROL_PASSWORD": "初始管理密码（登录后可在后台修改）",
+  "WEBAGENT_PC4D_ENABLED": "1",
+  "WEBAGENT_PC4D_BASE_URL": "https://cloud.4dbim.vip"
+}
+```
+
+- 本地开发（`NODE_ENV != production`）不读取该文件，继续使用 `.env` 与环境变量。
+- Dockerfile 已把该文件 COPY 进镜像 `/app/server/runtime.config.json`；改配置 = 改文件重新发版，无需改动 K8s。
+- 参考模板见 `server/runtime.config.example.json`；真实密钥与密码请按团队策略决定是否入库。
+
 ## 3. 独立部署三个服务
 
 ```bash
