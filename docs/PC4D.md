@@ -22,9 +22,20 @@ npm start
 
 `WEBAGENT_PC4D_PUBLIC_URL` 填客户端能访问的 Agent HTTPS 根地址，供小程序 HTML 预览生成绝对链接。开发时可省略，默认返回同源相对路径，由前端按 `__PC4D_AGENT__.baseUrl` 或当前页面 Origin 解析；这样 HTTPS 反向代理下不会生成 `http://` 预览地址被浏览器按 Mixed Content 拦截。小程序真机不能访问开发电脑的 `127.0.0.1`，需要配置可达的 HTTPS 地址、微信 request/upload/download 和 WebView 业务域名。业务站点同源部署可参考 `deploy/business-proxy.conf`，同时代理 `/api/agent/` 和 `/api/integrations/pc4d/`；只代理前者会导致身份交换和 HTML 预览返回 404。
 
-`WEBAGENT_UI_ORIGINS` 是浏览器跨域来源白名单；推荐业务部署使用同源反向代理，避免多域 Cookie 和跨域流式代理问题。请求使用 Bearer 接入凭据，不依赖业务 Cookie。
+`WEBAGENT_UI_ORIGINS` 是浏览器跨域来源白名单；推荐业务部署使用同源反向代理，避免多域 Cookie 和跨域流式代理问题。请求使用 Bearer 接入凭据，不依赖业务 Cookie。**跨域直连**时（大屏页面与 Agent 后端不在同一容器、通过域名访问）必须把大屏 / 业务页面所在 Origin 加入该白名单，否则浏览器直接拦截 CORS，exchange 返回 401/无响应；页面还需要注入前端配置：
 
-首次启用自动建立三个助手：PC4D 大屏助手、Web 助手、小程序助手，并在「接入与安全」为 `screen` / `web` / `miniprogram` 各创建一个渠道接入 Token。客户端必须在每次交换时把对应渠道的接入 Token 放入 `Authorization: Bearer <wa_…>`，由它决定该端使用的助手和权限边界；业务 Token 与 PID 仅用于核验业务身份和调用业务工具。停用或删除该 Token 后，对应端立即拒绝交换。模型、语音、工具、Skill、提示词、欢迎语和预算均在管理端按助手修改。浏览器只接触 `pc4d_…` 短期凭据，不会拿到 `wa_…` 原文；短期凭据携带 `access_token_id`，每次请求重新校验 Token 是否启用、是否过期。
+```html
+<script>
+  window.__PC4D_AGENT__ = {
+    baseUrl: 'https://agent.example.com',
+    accessToken: 'wa_该端渠道接入Token原文',
+  };
+</script>
+```
+
+前端每次调用 `POST /api/integrations/pc4d/exchange` 时在 `Authorization: Bearer` 携带 `accessToken`，换取短期凭据；不携带或 Token 停用/删除都会被后端拒绝。
+
+首次启用自动建立三个助手：PC4D 大屏助手、Web 助手、小程序助手，并在「接入与安全」为 `screen` / `web` / `miniprogram` 各创建一个渠道接入 Token。客户端必须在每次交换时把对应渠道的接入 Token 放入 `Authorization: Bearer <wa_…>`，由它决定该端使用的助手和权限边界；业务 Token 与 PID 仅用于核验业务身份和调用业务工具。停用或删除该 Token 后，对应端立即拒绝交换。模型、语音、工具、Skill、提示词、欢迎语和预算均在管理端按助手修改。`wa_…` 是**客户端持有的渠道凭据**，会出现在页面 / 小程序构建中（公开大屏尤其如此），因此 screen 渠道 Token 只能绑定只读大屏助手和只读工具；交换成功后前端改用 `pc4d_…` 短期凭据，携带 `access_token_id`，每次请求重新校验 Token 是否启用、是否过期，后续请求不会携带或暴露 `wa_…` 原文。
 
 ## 身份交换
 
@@ -122,15 +133,7 @@ Swagger 中有 GET 写操作，例如重新生成计划、修改计划天数、�
 
 正文按 Markdown 增量渲染，完整 HTML 使用紧凑产物卡。需要在微信 WebView 打开时：
 
-```http
-POST /api/integrations/pc4d/artifacts
-Authorization: Bearer <接入凭据>
-Content-Type: application/json
-
-{"html":"<!doctype html>...","title":"项目报告","session_id":"s_..."}
-```
-
-返回 30 分钟有效的同源相对 `url`（配置 `WEBAGENT_PC4D_PUBLIC_URL` 时才返回绝对地址）和 `path`。业务前端预览直接用 `iframe srcdoc` 渲染内存中的 HTML，不依赖该 URL，因此 HTTPS 反向代理下不会被 Mixed Content 拦截；`url` 只用于「新窗口打开」。HTML 临时保存在 `data/artifacts/pc4d/`，每小时清理超过一小时的文件，不往数据库写正文，也不被会话附件的孤儿清理误删。链接是预览能力凭证，未携带业务 Token；预览通过 CSP sandbox 隔离脚本，禁止读取接口、Cookie、嵌套页面和提交表单。持久公开分享使用 PagePilot，临时链接不作为发布记录。
+HTML 预览不经过后端，也不写任何文件：业务前端用 `iframe srcdoc` 直接渲染内存中的 HTML，「新窗口打开」用 `URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }))` 生成本地 Blob URL。这样 HTTPS 反向代理下不会被 Mixed Content 拦截，也不存在 `data/artifacts/` 落盘、清理或鉴权问题。持久公开分享使用 PagePilot，临时预览不作为发布记录。
 
 发布、更新、列表沿用 `/api/agent/pagepilot/publish`、`/api/agent/pagepilot/publications`。每次发布询问标题、可见范围和可空密码；不自动生成密码。发布成功后前端立即弹出可复制 / 可直接打开的链接；内容已发布但密码或可见范围更新失败时返回 `partial`，仍展示已生成的链接并保留原表单供原地重试。更新必须提交当前 owner 的 `publication_id`，不能用全局 Token 查询或更新别人的页面。
 

@@ -300,6 +300,8 @@ Skill 以后端 `data/skills/` 为唯一事实来源，每个目录包含 `SKILL
 
 > 这里的管理 / 接入 Token 都是**框架自身**的凭据，不是业务系统签发的 `access_token`。业务 Token 仅在请求期间用于解析身份或转发给受信任业务工具，不写入框架数据库；PC4D 渠道交换出的 `pc4d_…` 是携带 `pid`、项目名、渠道 Token ID 的短期凭据，不含 `wa_…` 原文。接入 Token 的「使用渠道」为 `screen` / `web` / `miniprogram` 时，由对应 PC4D 端在 `Authorization: Bearer` 中显式携带；`chat` 用于独立 Chat 或第三方前端。
 
+PC4D 浏览器端跨域直连时，页面注入 `window.__PC4D_AGENT__ = { baseUrl, accessToken }`，前端在 `POST /api/integrations/pc4d/exchange` 的 `Authorization: Bearer` 中携带该接入 Token；后端返回 `pc4d_…` 短期凭据后，后续 `/api/agent/*` 只用短期凭据。`wa_…` 会暴露在公开大屏页面，因此 `screen` 渠道 Token 必须绑定只读助手与只读工具，且大屏页面 Origin 必须加入 `WEBAGENT_UI_ORIGINS` 白名单。详见 [PC4D 接入](PC4D.md)。
+
 管理端 API：
 
 | API | 作用 |

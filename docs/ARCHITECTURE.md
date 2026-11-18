@@ -24,7 +24,7 @@ flowchart LR
 - `admin/`：React + Ant Design，管理账号独立，不读取业务登录态作为管理员凭证。
 - `chat/`：React 对话界面，继承业务用户身份。响应式移动布局是小程序交互参考，不是可直接发布的微信小程序包。
 
-`sdk/` 为可复用客户端，不是第四个部署服务。两个前端分别通过同源代理访问各自 API。Node 静态托管仅是本地便捷方式，Compose 默认用两个独立 Nginx 容器。
+`sdk/` 为可复用客户端，不是第四个部署服务。两个前端分别通过同源代理访问各自 API。Node 静态托管是默认部署方式；Docker Compose 使用单镜像，由 Node 后端统一托管 `/admin/` 与 `/chat/`（`WEBAGENT_SERVE_ADMIN` / `WEBAGENT_SERVE_CHAT` 可关闭）。如需把前端拆出去，可参考 `deploy/business-proxy.conf` 做反向代理。
 
 ## 2. PI 与框架的分工
 
