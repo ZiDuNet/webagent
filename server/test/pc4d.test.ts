@@ -11,14 +11,14 @@ import { mockServer, toolCall, sse } from "./helpers.js";
 import type { Row } from "../src/types.js";
 
 async function businessFixture() {
-  const seen: { path: string; params: Record<string, string> }[] = [];
+  const seen: { path: string; params: Record<string, string>; method?: string; body?: Row }[] = [];
   let denied = false;
   let queryData: unknown;
   const rights: Row = { module: [], plugin: ["pc4d-web-beam-factory"], permission: ["beam:view"], projectPlugin: ["pc4d-web-beam-factory"] };
   const upstream = await mockServer((body, request, response) => {
     const target = new URL(request.url || "/", "http://localhost");
     if (target.pathname.startsWith("/pc/api/")) {
-      seen.push({ path: target.pathname, params: Object.fromEntries(target.searchParams) });
+      seen.push({ path: target.pathname, params: Object.fromEntries(target.searchParams), method: request.method, body });
       response.setHeader("Content-Type", "application/json");
       if (target.pathname === "/pc/api/user/info") {
         const pid = Number(target.searchParams.get("pid"));
@@ -168,6 +168,31 @@ test("PC4D checks project plugins and exact operation permission again before in
     fixture.deny();
     await assert.rejects(definition.execute({}, { identity, credential: access.token, sessionId: "test", signal: AbortSignal.timeout(10000) }), /失效|权限/);
     assert.equal(fixture.seen.filter((item) => item.path === "/pc/api/beam/list").length, 1);
+  } finally { await fixture.close(); }
+});
+
+test("PC4D write tools send the JSON body and keep project credentials in the query", async () => {
+  const fixture = await businessFixture();
+  try {
+    const tool: Pc4dTool = { name: "pc4d_beam_add_test", title: "新增梁", description: "测试写入", path: "/pc/api/beam/add", method: "POST", channels: ["web", "miniprogram"], tags: ["预制梁", "梁管理", "写入"], parameters: { type: "object", properties: { name: { type: "string" }, templateID: { type: "number" } }, required: ["name"], additionalProperties: false } };
+    const catalogue = path.join(fixture.directory, "tools/pc4d/catalogue.json");
+    const existing = JSON.parse(fs.readFileSync(catalogue, "utf8"));
+    fs.writeFileSync(catalogue, JSON.stringify([...existing, tool]));
+    const connector = new Pc4dConnector(fixture.store, { baseUrl: fixture.upstream.baseUrl, cacheSeconds: 0 });
+    connector.initialize([...existing, tool]);
+    const access = await connector.exchange({ channel: "web", pid: 19, access_token: "first-login", access_token_id: Number(fixture.accessRows.web.id), assistant_id: Number(fixture.accessRows.web.assistant_id) });
+    const user = await connector.resolve(access.token);
+    const definition = connector.tools().find((item) => item.name === tool.name)!;
+    assert.equal(definition.risk, "write");
+    const identity = { ...user!, subject: user!.subject!, owner_key: `pc4d:project:19:${user!.subject}` };
+    await definition.execute({ name: "测试梁", templateID: 3 }, { identity, credential: access.token, sessionId: "test", signal: AbortSignal.timeout(10000) });
+    const call = fixture.seen.find((item) => item.path === "/pc/api/beam/add")!;
+    assert.equal(call.method, "POST");
+    assert.equal(call.body?.name, "测试梁");
+    assert.equal(call.body?.templateID, 3);
+    assert.equal(call.params.pid, "19");
+    assert.ok(call.params.access_token);
+    assert.equal(call.params.name, undefined);
   } finally { await fixture.close(); }
 });
 

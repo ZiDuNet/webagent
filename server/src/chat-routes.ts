@@ -87,9 +87,8 @@ export function chatRoutes(app: FastifyInstance, context: { store: Store; auth: 
   app.get(`${prefix}/tools`, async (request, reply) => {
     const { identity: user } = await auth.agent(request, reply); const assistant = runtime.assistant(user, Number((request.query as Row).assistant_id) || undefined);
     const authorized = (await registry.all()).filter((tool) => (!tool.permission || user.permissions.includes(tool.permission)) && (!assistant.tool_names.length || assistant.tool_names.includes(tool.name)) && registry.setting(tool).enabled);
-    const visible = authorized.filter((tool) => registry.setting(tool).visible);
-    const autoEnabled = authorized.filter((tool) => !registry.setting(tool).visible && registry.setting(tool).default_selected);
-    return { items: visible.map((spec) => { const { execute, ...tool } = spec; return { ...tool, ...registry.setting(spec) }; }), auto_enabled_count: autoEnabled.length };
+    const items = authorized.map((spec) => { const { execute, ...tool } = spec; return { ...tool, ...registry.setting(spec) }; }) as Row[];
+    return { items, auto_enabled_count: items.filter((tool) => !tool.selectable && tool.default_selected).length };
   });
   app.get(`${prefix}/skills`, async (request, reply) => {
     const { identity: user } = await auth.agent(request, reply);

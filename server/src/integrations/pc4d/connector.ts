@@ -12,6 +12,7 @@ export interface Pc4dTool {
   title: string;
   description: string;
   path: string;
+  method?: "GET" | "POST";
   channels: Pc4dChannel[];
   tags: string[];
   parameters: Row;
@@ -41,6 +42,24 @@ function modelData(value: unknown): unknown {
   return value;
 }
 
+function scalarArgument(key: string, schema: Row, value: unknown): unknown {
+  if (["number", "integer"].includes(schema.type)) {
+    if (typeof value !== "number" || !Number.isFinite(value) || (schema.type === "integer" && !Number.isSafeInteger(value))) throw new AppError(`参数 ${key} 需要有效数字`, 422);
+    if ((schema.minimum !== undefined && value < schema.minimum) || (schema.maximum !== undefined && value > schema.maximum)) throw new AppError(`参数 ${key} 超出允许范围`, 422);
+    return value;
+  }
+  if (schema.type === "string") {
+    if (typeof value !== "string" || value.length > Math.min(1000, schema.maxLength ?? 1000) || value.length < (schema.minLength ?? 0)) throw new AppError(`参数 ${key} 需要有效文本`, 422);
+    if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) throw new AppError(`参数 ${key} 格式不符合要求`, 422);
+    return value;
+  }
+  if (schema.type === "boolean") {
+    if (typeof value !== "boolean") throw new AppError(`参数 ${key} 需要布尔值`, 422);
+    return value;
+  }
+  throw new AppError(`参数 ${key} 类型不受支持`, 422);
+}
+
 function queryArguments(parameters: Row, args: Row) {
   const properties = parameters.properties || {};
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new AppError("工具参数需要对象", 422);
@@ -52,18 +71,26 @@ function queryArguments(parameters: Row, args: Row) {
       if (parameters.required?.includes(key)) throw new AppError(`缺少参数：${key}`, 422);
       continue;
     }
-    if (["number", "integer"].includes(schema.type)) {
-      if (typeof value !== "number" || !Number.isFinite(value) || schema.type === "integer" && !Number.isSafeInteger(value)) throw new AppError(`参数 ${key} 需要有效数字`, 422);
-      if (schema.minimum !== undefined && value < schema.minimum || schema.maximum !== undefined && value > schema.maximum) throw new AppError(`参数 ${key} 超出允许范围`, 422);
-    } else if (schema.type === "string") {
-      if (typeof value !== "string" || value.length > Math.min(1000, schema.maxLength ?? 1000) || value.length < (schema.minLength ?? 0)) throw new AppError(`参数 ${key} 需要有效文本`, 422);
-      if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) throw new AppError(`参数 ${key} 格式不符合要求`, 422);
-    } else if (schema.type === "boolean") {
-      if (typeof value !== "boolean") throw new AppError(`参数 ${key} 需要布尔值`, 422);
-    } else throw new AppError(`工具参数 ${key} 尚未配置支持的查询类型`, 422);
-    if (schema.enum && !schema.enum.includes(value)) throw new AppError(`参数 ${key} 不在允许选项中`, 422);
-    if (parameters.required?.includes(key) && value === "") throw new AppError(`缺少参数：${key}`, 422);
-    params[key] = value;
+    let validated: unknown;
+    if (schema.type === "array") {
+      if (!Array.isArray(value) || value.length > Math.min(200, schema.maxItems ?? 200)) throw new AppError(`参数 ${key} 需要有效数组`, 422);
+      const itemSchema = schema.items || {};
+      validated = value.map((item) => {
+        if (itemSchema.type === "object" || itemSchema.type === undefined) {
+          if (!item || typeof item !== "object" || Array.isArray(item)) throw new AppError(`参数 ${key} 的元素需要对象`, 422);
+          return item;
+        }
+        return scalarArgument(key, itemSchema, item);
+      });
+    } else if (schema.type === "object") {
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new AppError(`参数 ${key} 需要对象`, 422);
+      validated = value;
+    } else {
+      validated = scalarArgument(key, schema, value);
+    }
+    if (schema.enum && !schema.enum.includes(validated)) throw new AppError(`参数 ${key} 不在允许选项中`, 422);
+    if (parameters.required?.includes(key) && validated === "") throw new AppError(`缺少参数：${key}`, 422);
+    params[key] = validated;
   }
   return params;
 }
@@ -187,12 +214,19 @@ export class Pc4dConnector implements IdentityAdapter {
     return row;
   }
 
-  private async request(route: string, params: Row, signal?: AbortSignal, cloud = false): Promise<Row> {
+  private async request(route: string, params: Row, signal?: AbortSignal, cloud = false, method: "GET" | "POST" = "GET", body?: Row): Promise<Row> {
     const target = new URL(route, cloud ? this.cloudUrl : this.baseUrl);
     for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null) target.searchParams.set(key, String(value));
     const timeout = AbortSignal.timeout(20000);
+    const init: RequestInit = {
+      method,
+      headers: { Accept: "application/json", ...(method === "POST" && body ? { "Content-Type": "application/json" } : {}) },
+      redirect: "error",
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    };
+    if (method === "POST" && body) init.body = JSON.stringify(body);
     let response: Response;
-    try { response = await this.fetcher(target, { headers: { Accept: "application/json" }, redirect: "error", signal: signal ? AbortSignal.any([signal, timeout]) : timeout }); }
+    try { response = await this.fetcher(target, init); }
     catch (error) { if (signal?.aborted) throw error; throw new AppError("PC4D 业务接口连接超时或不可用", 502); }
     let result: Row;
     try { result = JSON.parse((await limitedResponse(response, 2000000)).toString("utf8")); } catch { throw new AppError("PC4D 业务接口未返回有效 JSON", 502); }
@@ -243,6 +277,7 @@ export class Pc4dConnector implements IdentityAdapter {
   private permits(tool: Pc4dTool, context: BusinessContext) {
     if (tool.enabled === false || !tool.channels.includes(context.credential.channel)) return false;
     if (context.credential.channel === "screen") return true;
+    if (!tool.permission_alternatives?.length) return true;
     return (tool.permission_alternatives || []).some((rule) => rule.channel === context.credential.channel && context.rights.plugin.includes(rule.plugin) && context.rights.projectPlugin.includes(rule.plugin) && context.rights.permission.includes(rule.permission));
   }
 
@@ -291,7 +326,7 @@ export class Pc4dConnector implements IdentityAdapter {
 
   tools(): ToolSpec[] {
     const contextual: ToolSpec = { name: "pc4d_current_project", title: "当前项目", description: "读取服务端核验的当前项目名称、端类型及数据范围。PID 由服务端绑定，无需用户填写。", source: "native", category: "PC4D", permission: "pc4d:context", risk: "read", parameters: noArguments, execute: async (_args, execution) => { const current = await this.context(execution.credential); return { project: current.project, channel: current.credential.channel, user: current.user.RealName || "项目大屏" }; } };
-    return [contextual, ...this.definitions().map((entry): ToolSpec => ({ name: entry.name, title: entry.title, description: `${entry.description} 数据范围为当前绑定项目，禁止猜测没有返回的数据。`, source: "native", category: entry.tags.includes("大屏数据") ? "大屏数据" : "PC4D 业务", permission: `pc4d:tool:${entry.name}`, risk: "read", parameters: entry.parameters, available: () => this.definitions().some((item) => item.name === entry.name && item.enabled !== false), execute: (args, execution) => this.execute(entry.name, args, execution) }))];
+    return [contextual, ...this.definitions().map((entry): ToolSpec => ({ name: entry.name, title: entry.title, description: `${entry.description} 数据范围为当前绑定项目，禁止猜测没有返回的数据。`, source: "native", category: entry.tags.includes("大屏数据") ? "大屏数据" : "PC4D 业务", permission: `pc4d:tool:${entry.name}`, risk: entry.method === "POST" ? "write" : "read", parameters: entry.parameters, available: () => this.definitions().some((item) => item.name === entry.name && item.enabled !== false), execute: (args, execution) => this.execute(entry.name, args, execution) }))];
   }
 
   private async execute(name: string, args: Row, execution: ExecutionContext) {
@@ -301,7 +336,9 @@ export class Pc4dConnector implements IdentityAdapter {
     const owner = identityOwnerKey(context.subject, `pc4d:${context.credential.channel === "screen" ? "screen" : "project"}:${context.credential.pid}`);
     if (execution.identity.owner_key !== owner) throw new AppError("业务项目或身份已变化，请新建会话", 403);
     const params = queryArguments(tool.parameters, args);
-    const result = await this.request(tool.path, { ...params, pid: context.credential.pid, ...(context.credential.channel === "screen" ? {} : { access_token: context.credential.access_token }) }, execution.signal);
+    const query = { pid: context.credential.pid, ...(context.credential.channel === "screen" ? {} : { access_token: context.credential.access_token }) };
+    const method = (tool.method || "GET") === "POST" ? "POST" : "GET";
+    const result = await this.request(tool.path, method === "GET" ? { ...params, ...query } : query, execution.signal, false, method, method === "POST" ? params : undefined);
     return { project: context.project, data: modelData(result) };
   }
 }
