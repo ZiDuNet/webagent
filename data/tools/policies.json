@@ -1,0 +1,2103 @@
+{
+  "publish_to_pagepilot": {
+    "name": "publish_to_pagepilot",
+    "enabled": true,
+    "updated_at": "2026-11-11T22:11:04+00:00",
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "source": "pagepilot",
+    "definition": {},
+    "tags": []
+  },
+  "pc4d_screen_pedestal": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "台座"
+    ],
+    "updated_at": "2026-11-16T23:39:48.126Z"
+  },
+  "pc4d_screen_capacity": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "生产"
+    ],
+    "updated_at": "2026-11-16T23:39:48.129Z"
+  },
+  "pc4d_screen_formwork": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "设备监测"
+    ],
+    "updated_at": "2026-11-16T23:39:48.129Z"
+  },
+  "pc4d_screen_steam": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "养护"
+    ],
+    "updated_at": "2026-11-16T23:39:48.130Z"
+  },
+  "pc4d_screen_steam_fixed": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "养护"
+    ],
+    "updated_at": "2026-11-16T23:39:48.130Z"
+  },
+  "pc4d_screen_tension": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "张拉"
+    ],
+    "updated_at": "2026-11-16T23:39:48.130Z"
+  },
+  "pc4d_screen_grout": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "压浆"
+    ],
+    "updated_at": "2026-11-16T23:39:48.131Z"
+  },
+  "pc4d_screen_tension_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "张拉"
+    ],
+    "updated_at": "2026-11-16T23:39:48.131Z"
+  },
+  "pc4d_screen_grout_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "压浆"
+    ],
+    "updated_at": "2026-11-16T23:39:48.132Z"
+  },
+  "pc4d_screen_beam_curing": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "养护"
+    ],
+    "updated_at": "2026-11-16T23:39:48.132Z"
+  },
+  "pc4d_screen_railway_tension": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "铁路梁",
+      "张拉"
+    ],
+    "updated_at": "2026-11-16T23:39:48.133Z"
+  },
+  "pc4d_screen_railway_grout": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "铁路梁",
+      "压浆"
+    ],
+    "updated_at": "2026-11-16T23:39:48.133Z"
+  },
+  "pc4d_screen_railway_tension_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "铁路梁",
+      "张拉"
+    ],
+    "updated_at": "2026-11-16T23:39:48.133Z"
+  },
+  "pc4d_screen_railway_grout_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "铁路梁",
+      "压浆"
+    ],
+    "updated_at": "2026-11-16T23:39:48.134Z"
+  },
+  "pc4d_screen_substructure_areas": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "下部结构"
+    ],
+    "updated_at": "2026-11-16T23:39:48.134Z"
+  },
+  "pc4d_screen_factory": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "项目概况"
+    ],
+    "updated_at": "2026-11-16T23:39:48.135Z"
+  },
+  "pc4d_screen_segment_production": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产"
+    ],
+    "updated_at": "2026-11-16T23:39:48.135Z"
+  },
+  "pc4d_screen_yards": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "堆场"
+    ],
+    "updated_at": "2026-11-16T23:39:48.136Z"
+  },
+  "pc4d_screen_segment_progress": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产",
+      "发货"
+    ],
+    "updated_at": "2026-11-16T23:39:48.136Z"
+  },
+  "pc4d_screen_segment_areas": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "区域统计"
+    ],
+    "updated_at": "2026-11-16T23:39:48.137Z"
+  },
+  "pc4d_screen_cameras": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "设备监测"
+    ],
+    "updated_at": "2026-11-16T23:39:48.137Z"
+  },
+  "pc4d_screen_engineering_completion": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产"
+    ],
+    "updated_at": "2026-11-16T23:39:48.138Z"
+  },
+  "pc4d_screen_recent_tasks": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产",
+      "任务"
+    ],
+    "updated_at": "2026-11-16T23:39:48.138Z"
+  },
+  "pc4d_screen_mould_usage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "模具"
+    ],
+    "updated_at": "2026-11-16T23:39:48.139Z"
+  },
+  "pc4d_screen_recent_production": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产",
+      "发货"
+    ],
+    "updated_at": "2026-11-16T23:39:48.146Z"
+  },
+  "pc4d_screen_mould_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "模具"
+    ],
+    "updated_at": "2026-11-16T23:39:48.147Z"
+  },
+  "pc4d_screen_engineering_progress": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产"
+    ],
+    "updated_at": "2026-11-16T23:39:48.148Z"
+  },
+  "pc4d_screen_pool_summary": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "水养"
+    ],
+    "updated_at": "2026-11-16T23:39:48.149Z"
+  },
+  "pc4d_screen_pool_overdue": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "水养",
+      "预警"
+    ],
+    "updated_at": "2026-11-16T23:39:48.149Z"
+  },
+  "pc4d_screen_pool_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "水养"
+    ],
+    "updated_at": "2026-11-16T23:39:48.150Z"
+  },
+  "pc4d_screen_pool_cards": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "水养"
+    ],
+    "updated_at": "2026-11-16T23:39:48.152Z"
+  },
+  "pc4d_screen_pool_engineering": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "水养"
+    ],
+    "updated_at": "2026-11-16T23:39:48.153Z"
+  },
+  "pc4d_screen_curing_summary": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "蒸养"
+    ],
+    "updated_at": "2026-11-16T23:39:48.153Z"
+  },
+  "pc4d_screen_curing_overdue": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "蒸养",
+      "预警"
+    ],
+    "updated_at": "2026-11-16T23:39:48.154Z"
+  },
+  "pc4d_screen_curing_devices": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "蒸养",
+      "设备监测"
+    ],
+    "updated_at": "2026-11-16T23:39:48.154Z"
+  },
+  "pc4d_screen_curing_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "蒸养",
+      "设备监测"
+    ],
+    "updated_at": "2026-11-16T23:39:48.155Z"
+  },
+  "pc4d_screen_beam_plan_types": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "计划"
+    ],
+    "updated_at": "2026-11-16T23:39:48.156Z"
+  },
+  "pc4d_screen_beam_warnings": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "计划",
+      "预警"
+    ],
+    "updated_at": "2026-11-16T23:39:48.156Z"
+  },
+  "pc4d_screen_beam_warning_details": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "计划",
+      "预警"
+    ],
+    "updated_at": "2026-11-16T23:39:48.157Z"
+  },
+  "pc4d_screen_beam_lines": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "生产线"
+    ],
+    "updated_at": "2026-11-16T23:39:48.158Z"
+  },
+  "pc4d_screen_bridges": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "桥梁",
+      "计划"
+    ],
+    "updated_at": "2026-11-16T23:39:48.158Z"
+  },
+  "pc4d_screen_enterprise_relation": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "项目概况"
+    ],
+    "updated_at": "2026-11-16T23:39:48.159Z"
+  },
+  "pc4d_screen_transport_progress": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "运架梁"
+    ],
+    "updated_at": "2026-11-16T23:39:48.159Z"
+  },
+  "pc4d_screen_transport_vehicles": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "运架梁",
+      "设备监测"
+    ],
+    "updated_at": "2026-11-16T23:39:48.160Z"
+  },
+  "pc4d_screen_transport_history": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "运架梁"
+    ],
+    "updated_at": "2026-11-16T23:39:48.161Z"
+  },
+  "pc4d_screen_erection_history": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "运架梁"
+    ],
+    "updated_at": "2026-11-16T23:39:48.161Z"
+  },
+  "pc4d_screen_project": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "梁场",
+      "项目概况"
+    ],
+    "updated_at": "2026-11-16T23:39:48.162Z"
+  },
+  "pc4d_screen_segment_lines": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "大屏数据",
+      "管片",
+      "生产线"
+    ],
+    "updated_at": "2026-11-16T23:39:48.163Z"
+  },
+  "pc4d_current_project": {
+    "enabled": true,
+    "visible": false,
+    "selectable": false,
+    "default_selected": true,
+    "tags": [
+      "PC4D",
+      "项目上下文"
+    ],
+    "updated_at": "2026-11-16T23:39:48.167Z"
+  },
+  "pc4d_beam_activity_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.261Z"
+  },
+  "pc4d_beam_activity_notify": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.268Z"
+  },
+  "pc4d_beam_activity_pic": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.269Z"
+  },
+  "pc4d_beam_erect_detailed_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.270Z"
+  },
+  "pc4d_beam_erect_plan_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.271Z"
+  },
+  "pc4d_beam_erect_schedule_analysis": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.272Z"
+  },
+  "pc4d_beam_erect_schedule_analysis_month": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.272Z"
+  },
+  "pc4d_beam_gantry_beam_shifting_record": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.273Z"
+  },
+  "pc4d_beam_gantry_device_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.274Z"
+  },
+  "pc4d_beam_gantry_device_property": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.275Z"
+  },
+  "pc4d_beam_gantry_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.276Z"
+  },
+  "pc4d_beam_gantry_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.277Z"
+  },
+  "pc4d_beam_gantry_running_log": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.277Z"
+  },
+  "pc4d_beam_get_erect_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.278Z"
+  },
+  "pc4d_beam_get_make_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.279Z"
+  },
+  "pc4d_beam_grout_manage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.280Z"
+  },
+  "pc4d_beam_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.281Z"
+  },
+  "pc4d_beam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.282Z"
+  },
+  "pc4d_beam_make_plan_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.283Z"
+  },
+  "pc4d_beam_make_schedule_analysis": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.284Z"
+  },
+  "pc4d_beam_make_schedule_analysis_month": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.285Z"
+  },
+  "pc4d_beam_making_detailed_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.285Z"
+  },
+  "pc4d_beam_mapping_search_beam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.286Z"
+  },
+  "pc4d_beam_model_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.287Z"
+  },
+  "pc4d_beam_overall_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.288Z"
+  },
+  "pc4d_beam_pedestal_area_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.290Z"
+  },
+  "pc4d_beam_pedestal_rel_steam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.291Z"
+  },
+  "pc4d_beam_pedestal_type_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座类型",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.292Z"
+  },
+  "pc4d_beam_pre_tension_manage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.294Z"
+  },
+  "pc4d_beam_production_statistics": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.295Z"
+  },
+  "pc4d_beam_production_task_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.296Z"
+  },
+  "pc4d_beam_production_task_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.297Z"
+  },
+  "pc4d_beam_production_task_search_beam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.298Z"
+  },
+  "pc4d_beam_quality_inspection_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "质量管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.300Z"
+  },
+  "pc4d_beam_quality_sheet_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "质量管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.301Z"
+  },
+  "pc4d_beam_quality_sheet_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "质量管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.302Z"
+  },
+  "pc4d_beam_railway_grout_manage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.303Z"
+  },
+  "pc4d_beam_railway_tension_manage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.305Z"
+  },
+  "pc4d_beam_record_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.306Z"
+  },
+  "pc4d_beam_search_beam_spec": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.307Z"
+  },
+  "pc4d_beam_segment_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.309Z"
+  },
+  "pc4d_beam_segment_pier_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.310Z"
+  },
+  "pc4d_beam_segment_scheduleinfo": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.311Z"
+  },
+  "pc4d_beam_segment_search_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.313Z"
+  },
+  "pc4d_beam_set_erect_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.314Z"
+  },
+  "pc4d_beam_set_make_plan": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.316Z"
+  },
+  "pc4d_beam_spray_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.317Z"
+  },
+  "pc4d_beam_spray_log": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.318Z"
+  },
+  "pc4d_beam_standing_beam": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.320Z"
+  },
+  "pc4d_beam_standing_book": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.321Z"
+  },
+  "pc4d_beam_standing_erect": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.323Z"
+  },
+  "pc4d_beam_standing_schedule_analysis": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.324Z"
+  },
+  "pc4d_beam_standing_schedule_analysis_month": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.326Z"
+  },
+  "pc4d_beam_standing_schedule_tendency_chart": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.327Z"
+  },
+  "pc4d_beam_steam_graph": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.329Z"
+  },
+  "pc4d_beam_steam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.330Z"
+  },
+  "pc4d_beam_steam_log": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.332Z"
+  },
+  "pc4d_beam_task_template_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序类型",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.333Z"
+  },
+  "pc4d_beam_template_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.335Z"
+  },
+  "pc4d_beam_tension_manage": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.336Z"
+  },
+  "pc4d_beam_transportation_task_add_reload": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.338Z"
+  },
+  "pc4d_beam_transportation_task_beam_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.340Z"
+  },
+  "pc4d_beam_transportation_task_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.341Z"
+  },
+  "pc4d_beam_transportation_task_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.343Z"
+  },
+  "pc4d_beam_warning_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "预警",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.349Z"
+  },
+  "pc4d_beam_warning_log": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.350Z"
+  },
+  "pc4d_pedestal_cap_count": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.351Z"
+  },
+  "pc4d_pedestal_history": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.353Z"
+  },
+  "pc4d_pedestal_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.354Z"
+  },
+  "pc4d_pedestal_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.355Z"
+  },
+  "pc4d_pedestal_mobile_production_line": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.357Z"
+  },
+  "pc4d_pedestal_plane": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.358Z"
+  },
+  "pc4d_pedestal_simple": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.359Z"
+  },
+  "pc4d_pedestal_spray_plane": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.361Z"
+  },
+  "pc4d_pedestal_usetype_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.362Z"
+  },
+  "pc4d_railway_beam_template_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.363Z"
+  },
+  "pc4d_railway_beam_template_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.365Z"
+  },
+  "pc4d_wechat_beam_task_info": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.366Z"
+  },
+  "pc4d_wechat_beam_task_list": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "只读"
+    ],
+    "updated_at": "2026-11-18T10:17:18.367Z"
+  },
+  "pc4d_beam_activity_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.369Z"
+  },
+  "pc4d_beam_activity_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.370Z"
+  },
+  "pc4d_beam_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.372Z"
+  },
+  "pc4d_beam_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.373Z"
+  },
+  "pc4d_beam_gantry_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.375Z"
+  },
+  "pc4d_beam_gantry_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.376Z"
+  },
+  "pc4d_beam_gantry_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "移梁机",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.378Z"
+  },
+  "pc4d_beam_pedestal_area_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.379Z"
+  },
+  "pc4d_beam_pedestal_area_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.381Z"
+  },
+  "pc4d_beam_pedestal_area_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.382Z"
+  },
+  "pc4d_beam_pedestal_type_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.384Z"
+  },
+  "pc4d_beam_pedestal_type_change_order": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.386Z"
+  },
+  "pc4d_beam_pedestal_type_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.387Z"
+  },
+  "pc4d_beam_pedestal_type_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.389Z"
+  },
+  "pc4d_beam_production_task_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.391Z"
+  },
+  "pc4d_beam_production_task_beam_associate_pedestal": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.392Z"
+  },
+  "pc4d_beam_production_task_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.394Z"
+  },
+  "pc4d_beam_production_task_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "制梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.395Z"
+  },
+  "pc4d_beam_quality_sheet_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "质量管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.397Z"
+  },
+  "pc4d_beam_quality_sheet_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "质量管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.399Z"
+  },
+  "pc4d_beam_segment_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.400Z"
+  },
+  "pc4d_beam_segment_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.402Z"
+  },
+  "pc4d_beam_segment_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "桥梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.404Z"
+  },
+  "pc4d_beam_steam_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.405Z"
+  },
+  "pc4d_beam_steam_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.407Z"
+  },
+  "pc4d_beam_steam_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "养护",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.409Z"
+  },
+  "pc4d_beam_task_template_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.411Z"
+  },
+  "pc4d_beam_task_template_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.412Z"
+  },
+  "pc4d_beam_task_template_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "工序类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.414Z"
+  },
+  "pc4d_beam_template_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.415Z"
+  },
+  "pc4d_beam_template_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.417Z"
+  },
+  "pc4d_beam_template_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.419Z"
+  },
+  "pc4d_beam_transportation_task_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.420Z"
+  },
+  "pc4d_beam_transportation_task_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.422Z"
+  },
+  "pc4d_beam_transportation_task_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "运梁任务",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.424Z"
+  },
+  "pc4d_beam_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁管理",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.426Z"
+  },
+  "pc4d_beam_warning_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "预警",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.428Z"
+  },
+  "pc4d_beam_warning_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "预警",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.429Z"
+  },
+  "pc4d_beam_warning_status": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "预警",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.431Z"
+  },
+  "pc4d_beam_warning_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "预警",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.433Z"
+  },
+  "pc4d_pedestal_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.434Z"
+  },
+  "pc4d_pedestal_delete": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.436Z"
+  },
+  "pc4d_pedestal_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "台座",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.438Z"
+  },
+  "pc4d_railway_beam_template_add": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.440Z"
+  },
+  "pc4d_railway_beam_template_update": {
+    "enabled": true,
+    "visible": true,
+    "selectable": true,
+    "default_selected": true,
+    "tags": [
+      "预制梁",
+      "梁类型",
+      "写入"
+    ],
+    "updated_at": "2026-11-18T10:17:18.441Z"
+  }
+}
