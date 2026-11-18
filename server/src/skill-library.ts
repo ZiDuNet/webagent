@@ -4,6 +4,7 @@ import path from "node:path";
 import { AppError, type Row } from "./types.js";
 import type { ImportedSkill } from "./skills.js";
 import { storagePaths } from "./storage-paths.js";
+import { seedDirectory } from "./seed.js";
 import type { Store } from "./store.js";
 
 const META_FILE = ".webagent-skill.json";
@@ -74,6 +75,8 @@ export class SkillLibrary {
 
   initialize(store: Store) {
     fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+    // 首次启动从镜像内种子目录补充内置 Skill；已有同名 Skill 不会被覆盖。
+    seedDirectory("skills", this.root);
     this.migrateLegacy(store);
     this.removeLegacyDemoSkill();
   }

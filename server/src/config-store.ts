@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { promptDefaults } from "./prompts.js";
 import { storagePaths } from "./storage-paths.js";
+import { seedFile } from "./seed.js";
 import { AppError, type Row } from "./types.js";
 import { normalizeVoiceInputMode } from "./voice-input.js";
 
@@ -156,6 +157,8 @@ export class ConfigStore {
   constructor(public dataDir: string) {
     this.paths = storagePaths(dataDir);
     for (const directory of [this.paths.config, this.paths.tools, this.paths.httpTools, this.paths.mcpTools, this.paths.toolCache, this.paths.cache]) ensureDirectory(directory);
+    // 首次启动从镜像内的种子目录补充工具策略；运行期改动不会被覆盖。
+    seedFile("tools/policies.json", path.join(this.paths.tools, "policies.json"));
   }
 
   private get settingsFile() { return path.join(this.paths.config, "settings.json"); }

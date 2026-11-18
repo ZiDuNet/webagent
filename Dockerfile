@@ -35,6 +35,7 @@ COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/server/package.json server/package.json
 COPY --from=build /app/server/dist/ server/dist/
 COPY --from=build /app/server/runtime.config.json server/runtime.config.json
+COPY --from=build /app/server/seed/ server/seed/
 COPY --from=build /app/sdk/package.json sdk/package.json
 COPY --from=build /app/sdk/dist/ sdk/dist/
 COPY --from=build /app/admin/dist/ admin/dist/
