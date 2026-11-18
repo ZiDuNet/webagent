@@ -147,7 +147,7 @@ export class Pc4dConnector implements IdentityAdapter {
         integration_channel: `pc4d:${channel}`,
         system_prompt: "你是 PC4D 项目助手。使用已授权工具获取当前项目真实数据；业务身份和项目范围由服务端确定，不索取或输出登录 Token，不猜测数据。查询不到时说明数据范围。可按用户需求分析数据、制作 Markdown 表格或 Mermaid 图表。生成完整网页时使用 html 代码块。发布网页前询问标题、可见范围与可空密码，禁止自行生成密码。",
         allowed_roles: [channel === "screen" ? "pc4d_screen" : "pc4d_user"],
-        tool_names: ["pc4d_current_project", ...tools.filter((tool) => tool.channels.includes(channel)).map((tool) => tool.name), "current_datetime", "ask_user", "pagepilot_publish_html", "pagepilot_list_my_pages"],
+        tool_names: [],
         default_approval_mode: channel === "screen" ? "full_access" : "confirm",
         welcome_title: "你好，今天想了解什么？",
         welcome_subtitle: "可以查生产、进度、质量和安全数据，也可以生成报告或发布页面。",
