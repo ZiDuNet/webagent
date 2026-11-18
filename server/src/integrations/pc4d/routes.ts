@@ -8,11 +8,13 @@ import { Pc4dConnector } from "./connector.js";
 export function pc4dRoutes(app: FastifyInstance, connector: Pc4dConnector, auth: Auth, store: Store) {
   const prefix = "/api/integrations/pc4d";
   const origins = (process.env.WEBAGENT_UI_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
+  const allowAnyOrigin = origins.includes("*");
   app.addHook("onRequest", async (request, reply) => {
     if (!request.url.startsWith(prefix) && !request.url.startsWith("/api/agent/")) return;
     const origin = request.headers.origin;
-    if (origin && origins.includes(origin)) reply.header("Access-Control-Allow-Origin", origin).header("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Last-Event-ID").header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS").header("Access-Control-Expose-Headers", "X-Run-Id").header("Vary", "Origin");
-    if (request.method === "OPTIONS") return origin && origins.includes(origin) ? reply.code(204).send() : reply.code(403).send({ detail: "接入来源未配置" });
+    const corsAllowed = !!origin && (allowAnyOrigin || origins.includes(origin));
+    if (corsAllowed) reply.header("Access-Control-Allow-Origin", allowAnyOrigin ? "*" : origin).header("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Last-Event-ID").header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS").header("Access-Control-Expose-Headers", "X-Run-Id").header("Vary", "Origin");
+    if (request.method === "OPTIONS") return corsAllowed ? reply.code(204).send() : reply.code(403).send({ detail: "接入来源未配置" });
   });
   const attempts = new Map<string, { count: number; until: number }>();
   app.post(`${prefix}/exchange`, async (request, reply) => {

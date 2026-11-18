@@ -35,7 +35,8 @@ export async function createWebAgent(options: AppOptions = {}) {
     if (!controlBearer && !["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.origin) {
       let origin: URL; try { origin = new URL(request.headers.origin); } catch { throw new AppError("无效来源", 403); }
       const allowed = (process.env.WEBAGENT_UI_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
-      if (origin.host !== request.headers.host && !allowed.includes(origin.origin)) throw new AppError("跨站写入请求被拒绝，请使用同源 API 代理", 403);
+      const allowAnyOrigin = allowed.includes("*");
+      if (!allowAnyOrigin && origin.host !== request.headers.host && !allowed.includes(origin.origin)) throw new AppError("跨站写入请求被拒绝，请使用同源 API 代理", 403);
     }
   });
   app.setErrorHandler((error: any, request, reply) => {
