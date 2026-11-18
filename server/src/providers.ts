@@ -75,11 +75,12 @@ const definitions: [string, string, string, string[], string[]][] = [
   ["doubao", "火山方舟 / 豆包", "https://ark.cn-beijing.volces.com/api/v3", ["chat", "image"], []],
   ["siliconflow", "硅基流动", "https://api.siliconflow.cn/v1", ["chat", "voice", "image", "retrieval"], ["BAAI/bge-m3", "BAAI/bge-reranker-v2-m3"]],
   ["openrouter", "OpenRouter", "https://openrouter.ai/api/v1", ["chat", "decision"], ["typesafe/jev-1.13", "microsoft/microsoft-decision-1"]],
+  ["funasr", "云建信 FunAsr", "wss://asr.chaoxi.live:443", ["voice"], []],
   ["ollama", "Ollama", "http://127.0.0.1:11434/v1", ["chat"], []],
   ["lmstudio", "LM Studio", "http://127.0.0.1:1234/v1", ["chat"], []],
   ["custom", "自定义供应商", "", ["chat", "voice", "image", "decision", "retrieval"], []],
 ];
-export const presets = definitions.map(([id, name, base_url, categories, models]) => ({ id, name, base_url, categories, local: ["ollama", "lmstudio"].includes(id), requires_key: !["ollama", "lmstudio"].includes(id), description: "可创建多个独立连接；模型 ID 和可用能力以实际账号权限为准。", models: models.map((modelId) => ({ id: modelId, name: modelId, kind: classifyModel(modelId) })) }));
+export const presets = definitions.map(([id, name, base_url, categories, models]) => ({ id, name, base_url, categories, local: ["ollama", "lmstudio"].includes(id), requires_key: !["ollama", "lmstudio", "funasr"].includes(id), description: "可创建多个独立连接；模型 ID 和可用能力以实际账号权限为准。", models: models.map((modelId) => ({ id: modelId, name: modelId, kind: classifyModel(modelId) })) }));
 
 export class Providers {
   private discoveryInflight = new Map<string, Promise<Row[]>>();
