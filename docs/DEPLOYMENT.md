@@ -63,6 +63,28 @@ npm start
 - Dockerfile 已把该文件 COPY 进镜像 `/app/server/runtime.config.json`；改配置 = 改文件重新发版，无需改动 K8s。
 - 参考模板见 `server/runtime.config.example.json`；真实密钥与密码请按团队策略决定是否入库。
 
+## 2.2 生产首次部署初始化清单
+
+首次部署后按下面顺序完成初始化；工具与 Skill 会自动补齐，模型与业务 Token 需要手工配置。
+
+**自动就绪（无需处理）**
+- 172 个 PC4D 工具与内置工具自动注册，工具策略从 `server/seed/tools/policies.json` 首次启动补齐。
+- 默认助手与 3 个 PC4D 渠道助手自动创建；`wa_…` 接入 Token 首次启动自动生成。
+- PC4D 已按 `runtime.config.json` 启用，admin / chat 静态页面由单镜像托管。
+
+**必须手工配置**
+- 修改管理密码：登录 admin，初始密码来自 `WEBAGENT_CONTROL_PASSWORD`，登录后立即修改。
+- 新增模型供应商：在后台「模型」新增阿里云 / 通义 / newapi 等供应商并填写 `API Key`；供应商配置不随镜像发布。
+- 新增并绑定模型：对话、决策、ASR、TTS、标题、向量等模型，逐一绑定对应供应商。
+- 配置全局设置：决策模型与 BM25 开关、语音模型绑定、PagePilot Token、默认标题与发布说明、记忆提取策略。
+- 配置助手：为默认助手与 3 个 PC4D 助手绑定模型、设置欢迎语 / logo、语音开关与推理参数。
+- 发放接入 Token：在「接入与安全」复制 screen / web / miniprogram 三个 Token，填入业务端配置。
+- 联调验证：`/health`、对话工具调用、语音识别 / TTS、PagePilot 发布各跑一遍。
+
+**可选**
+- 后台执行一次「同步模型信息」，刷新 models.dev 缓存。
+- 定期备份数据卷 `data/`（会话、记忆、发布记录）。
+
 ## 3. 独立部署三个服务
 
 ```bash
