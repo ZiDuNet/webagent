@@ -16,8 +16,10 @@ test("conversation bodies and PI entries are stored as per-session JSON files, n
     assert.equal(fs.existsSync(file), true, "conversation JSON must exist");
     const data = JSON.parse(fs.readFileSync(file, "utf8"));
     assert.equal(data.messages.length, 2);
-    assert.equal(data.pi_entries.length, 2);
     assert.equal(data.messages[0].content, "文件存储验证");
+    const piFile = path.join(service.dir, "sessions", `${session.id}.pi.jsonl`);
+    assert.equal(fs.existsSync(piFile), true, "PI context must be stored as append-only JSONL");
+    assert.equal(fs.readFileSync(piFile, "utf8").trim().split("\n").length, 2);
 
     assert.equal(service.store.one("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'"), undefined);
     assert.equal(service.store.one("SELECT name FROM sqlite_master WHERE type='table' AND name='pi_state'"), undefined);
