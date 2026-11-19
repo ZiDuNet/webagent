@@ -178,6 +178,7 @@ class SpeechQueue {
       throw error;
     });
     const session = await this.realtimePromise;
+    if (this.closed) { session.close(); throw new AppError("语音合成已取消", 499); }
     this.realtimeSampleRate = Number((session as Row).sample_rate) || 24000;
     this.realtimeSession = session;
     return this.realtimeSession;
@@ -257,6 +258,7 @@ class VoiceCall {
   private asrChain = Promise.resolve();
   private asrBuffer: Buffer[] = [];
   private asrBytes = 0;
+  private asrCommitting = false;
   private partial = "";
   private activeRun?: { id: string; task: Promise<Row> };
   private turn = 0;
@@ -278,7 +280,7 @@ class VoiceCall {
   private send(message: Row) { if (!this.closed && this.socket.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message)); }
   private error(message: string, code = "voice_error") { this.send({ type: "error", code, message }); }
   async start(input: Row) {
-    if (this.started) return;
+    if (this.started || this.closed) return;
     this.started = true;
     const session = this.store.ownedSession(this.sessionId, this.user);
     const settings = this.store.settings();
@@ -297,6 +299,7 @@ class VoiceCall {
     void this.ensureAsr();
   }
   private async ensureAsr() {
+    if (this.closed && !this.asrCommitting) return undefined;
     if (this.config.asr.model_kind !== "asr_realtime") return undefined;
     if (this.asrStream) return this.asrStream;
     if (!this.asrPromise) {
@@ -311,10 +314,13 @@ class VoiceCall {
         return undefined;
       });
     }
-    this.asrStream = await this.asrPromise;
+    const stream = await this.asrPromise;
+    if (this.closed && !this.asrCommitting) { stream?.close(); return undefined; }
+    this.asrStream = stream;
     return this.asrStream;
   }
   audio(base64: string) {
+    if (this.closed) return;
     if (this.activeRun) {
       const now = Date.now();
       if (now - this.busyNoticeAt > 1500) { this.busyNoticeAt = now; this.send({ type: "status", state: "thinking", label: "正在处理上一句话" }); }
@@ -336,12 +342,14 @@ class VoiceCall {
     }
   }
   async commit() {
+    if (this.closed || this.asrCommitting) return;
     if (this.activeRun) {
       const now = Date.now();
       if (now - this.busyNoticeAt > 500) { this.busyNoticeAt = now; this.send({ type: "status", state: "thinking", label: "正在处理上一句话" }); }
       return;
     }
     if (!this.asrBuffer.length && this.config.asr.model_kind !== "asr_realtime") { this.error("没有收到有效语音", "empty_audio"); return; }
+    this.asrCommitting = true;
     this.send({ type: "status", state: "transcribing", label: "正在识别" });
     let transcript = "";
     try {
@@ -363,6 +371,15 @@ class VoiceCall {
       this.error(error instanceof Error ? error.message : "语音识别失败", "asr_error");
       this.resetUtterance();
       return;
+    } finally {
+      this.asrCommitting = false;
+      if (this.closed) {
+        this.asrStream?.close();
+        this.asrStream = undefined;
+        this.asrPromise = undefined;
+        this.asrController?.abort();
+        this.asrController = undefined;
+      }
     }
     this.resetUtterance();
     this.prewarmAsr();
@@ -395,9 +412,9 @@ class VoiceCall {
     const turn = ++this.turn;
     this.tts?.close();
     const ttsRealtime = this.config.tts.model_kind === "tts_realtime" || String(this.config.tts.extra_params?._tts?.protocol || "") === "realtime";
-    const tts = new SpeechQueue(this.speech, this.config.tts, (message) => { if (turn === this.turn) this.send(message); }, ttsRealtime, true, { sessionId: this.sessionId, username: this.user.username });
+    const tts = this.closed ? undefined : new SpeechQueue(this.speech, this.config.tts, (message) => { if (turn === this.turn) this.send(message); }, ttsRealtime, true, { sessionId: this.sessionId, username: this.user.username });
     this.tts = tts;
-    tts.prewarm();
+    tts?.prewarm();
     this.send({ type: "status", state: "thinking", label: "正在思考" });
     let answer = "";
     let lastTool = "";
@@ -415,13 +432,13 @@ class VoiceCall {
         reasoning_effort: this.config.reasoning_effort,
         approval_mode: this.config.approval_mode,
       }, (name, payload) => {
-        if (name === "text.delta" && payload.delta) { answer += payload.delta; this.send({ type: "assistant.delta", delta: payload.delta }); this.send({ type: "status", state: "speaking", label: "正在回答" }); tts.feed(payload.delta); }
+        if (name === "text.delta" && payload.delta) { answer += payload.delta; this.send({ type: "assistant.delta", delta: payload.delta }); this.send({ type: "status", state: "speaking", label: "正在回答" }); tts?.feed(payload.delta); }
         if (name === "answer.completed") {
           answerDone = true;
           this.lastSpoken = speakableText(answer);
           this.spokenAt = Date.now();
-          ttsDone = tts.finish();
-          void ttsDone.then(markTtsSettled, markTtsSettled);
+          ttsDone = tts?.finish();
+          void ttsDone?.then(markTtsSettled, markTtsSettled);
         }
         if (name === "thinking.delta" && payload.delta) this.send({ type: "thinking.delta", delta: payload.delta });
         if (name === "tool.started") { lastTool = String(payload.tool || "工具"); this.send({ type: "tool", state: "started", tool: lastTool, arguments: payload.arguments }); this.send({ type: "status", state: "tool", label: `正在调用 ${lastTool}` }); }
@@ -438,7 +455,7 @@ class VoiceCall {
       if (turn !== this.turn) return;
       if (answer && !answerDone) { this.lastSpoken = speakableText(answer); this.spokenAt = Date.now(); }
       if (result.status !== "ok") this.send({ type: "agent.status", status: result.status, message: result.message || "", answer: result.answer || answer });
-      const synthesis = ttsDone || tts.finish();
+      const synthesis = ttsDone || tts?.finish() || Promise.resolve();
       void synthesis.then(markTtsSettled, markTtsSettled);
       const pending = synthesis.then(() => {
         if (turn === this.turn) this.send({ type: "tts.done" });
@@ -453,7 +470,7 @@ class VoiceCall {
       void pending;
     } catch (error) {
       this.activeRun = undefined;
-      tts.close();
+      tts?.close();
       if (turn === this.turn) {
         this.send({ type: "run.error", message: error instanceof Error ? error.message : "本轮回答失败" });
         this.send({ type: "status", state: "listening", label: "可以继续说话" });
@@ -474,11 +491,17 @@ class VoiceCall {
     this.send({ type: "status", state: "listening", label: "已打断，可以继续说话" });
   }
   close() {
+    if (this.closed) return;
     this.closed = true;
     this.tts?.close();
-    this.asrStream?.close();
-    this.asrController?.abort();
-    if (this.activeRun) try { this.runs.cancel(this.activeRun.id, this.user); } catch {}
+    if (!this.asrCommitting) {
+      this.asrStream?.close();
+      this.asrStream = undefined;
+      this.asrPromise = undefined;
+      this.asrController?.abort();
+      this.asrController = undefined;
+      this.resetUtterance();
+    }
   }
 }
 
