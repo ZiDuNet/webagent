@@ -13,7 +13,7 @@ import { Publications } from "./publications.js";
 import { Runs } from "./runs.js";
 import { CoreMaintenance } from "./core-maintenance.js";
 import { SkillLibrary } from "./skill-library.js";
-import { SystemLogs } from "./system-logs.js";
+import { SystemLogs, type LogEntry } from "./system-logs.js";
 import { AppError, type Row } from "./types.js";
 import { runtimeToolNames } from "./pi-tools.js";
 import { promptDefaults } from "./prompts.js";
@@ -93,13 +93,13 @@ export function adminRoutes(app: FastifyInstance, context: { store: Store; auth:
       if (reply.raw.destroyed || reply.raw.writableLength > 1024 * 1024) { reply.raw.destroy(); return; }
       reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
-    send("logs", { lines: logs.snapshot() });
+    send("logs", { entries: logs.snapshot() });
     send("stats", logs.stats());
-    const onLine = (line: string) => send("line", { line });
-    logs.on("line", onLine);
+    const onEntry = (entry: LogEntry) => send("entry", { entry });
+    logs.on("entry", onEntry);
     const statsTimer = setInterval(() => send("stats", logs.stats()), 2000);
     const heartbeat = setInterval(() => { if (!reply.raw.destroyed) reply.raw.write(": heartbeat\n\n"); }, 15000);
-    const cleanup = () => { logs.off("line", onLine); clearInterval(statsTimer); clearInterval(heartbeat); };
+    const cleanup = () => { logs.off("entry", onEntry); clearInterval(statsTimer); clearInterval(heartbeat); };
     reply.raw.on("close", cleanup);
   });
   app.get(`${api}/config`, async () => publicConfig());

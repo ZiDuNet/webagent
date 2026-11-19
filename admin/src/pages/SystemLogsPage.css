@@ -85,10 +85,49 @@
 }
 
 .sys-log__line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 1px solid #141a22;
+  padding: 3px 0;
+}
+
+.sys-log__time {
+  flex: none;
+  color: #5f6b7d;
+}
+
+.sys-log__source {
+  flex: none;
+  font-size: 10px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid #2a3340;
+  color: #8b98ab;
+  background: #12161d;
+  transform: translateY(-1px);
+}
+
+.sys-log__source--error { color: #ff8f8f; border-color: #5b2c32; background: #241418; }
+.sys-log__source--admin { color: #8fc4ff; border-color: #29415e; background: #121a24; }
+.sys-log__source--chat { color: #8fe6b8; border-color: #28573f; background: #101d17; }
+.sys-log__source--runtime { color: #c5a7ff; border-color: #3b2f5e; background: #191424; }
+.sys-log__source--system { color: #ffd08a; border-color: #5c4a26; background: #1e1910; }
+
+.sys-log__message {
+  flex: 1 1 auto;
+  min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid #141a22;
-  padding: 2px 0;
+}
+
+.sys-log__line--warn .sys-log__message { color: #ffd08a; }
+.sys-log__line--error .sys-log__message { color: #ff8f8f; }
+
+.sys-log__line--error .sys-log__time,
+.sys-log__line--warn .sys-log__time {
+  color: #8a6d6d;
 }
 
 .sys-log__empty {

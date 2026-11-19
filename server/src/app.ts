@@ -26,6 +26,7 @@ export interface AppOptions { store?: Store; identityAdapter?: IdentityAdapter; 
 export async function createWebAgent(options: AppOptions = {}) {
   const logs = new SystemLogs();
   logs.captureConsole();
+  logs.captureStdio();
   const app = Fastify({
     logger: options.logger === false ? false : ({ level: process.env.WEBAGENT_LOG_LEVEL || "info", stream: logs.captureStream() } as any),
     bodyLimit: 19000000,
