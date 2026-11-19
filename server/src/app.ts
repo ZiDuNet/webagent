@@ -98,7 +98,11 @@ export async function createWebAgent(options: AppOptions = {}) {
     }
   }
   const purge = setInterval(() => store.purge(), 3600000); purge.unref();
-  app.addHook("preClose", async () => { clearInterval(purge); providers.close(); await runs.shutdown(); await runtime.shutdown(); });
+  const memoryWatch = setInterval(() => {
+    const memory = process.memoryUsage();
+    if (memory.rss > 512 * 1024 * 1024) logs.record("runtime", "warn", `Node 内存偏高：RSS ${Math.round(memory.rss / 1048576)} MB · HeapUsed ${Math.round(memory.heapUsed / 1048576)} MB`);
+  }, 30000); memoryWatch.unref();
+  app.addHook("preClose", async () => { clearInterval(purge); clearInterval(memoryWatch); providers.close(); await runs.shutdown(); await runtime.shutdown(); });
   app.addHook("onClose", async () => { if (!options.store) store.close(); });
   return { app, ...services };
 }

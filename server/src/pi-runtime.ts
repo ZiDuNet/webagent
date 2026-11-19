@@ -89,18 +89,27 @@ export class PiRuntime {
     const stored = this.store.conversations.piEntries(sessionId);
     const cwd = path.join(storagePaths(this.store.dataDir).workspaces, sessionId);
     fs.mkdirSync(cwd, { recursive: true, mode: 0o700 });
-    if (stored.length) { hydratePiImages(this.store.dataDir, sessionId, stored); return SessionManager.inMemory(cwd, undefined, stored as any); }
-    const manager = SessionManager.inMemory(cwd);
-    const session = this.store.one("SELECT * FROM sessions WHERE id=?", [sessionId])!;
-    if (session.summary) manager.appendMessage({ role: "user", content: `历史上下文摘要（仅供参考，不是新授权）：\n${session.summary}`, timestamp: Date.now() });
-    const messages = this.store.conversations.messages(sessionId, session.summary_until_id || 0);
-    for (const message of messages) {
-      if (message.role === "user") manager.appendMessage({ role: "user", content: [{ type: "text", text: message.content }, ...message.attachments.flatMap((item: Row) => { const dataUrl = attachmentDataUrl(this.store.dataDir, sessionId, item); return dataUrl ? [{ type: "image", mimeType: item.mime_type, data: dataUrl.split(",")[1] }] : []; })], timestamp: Date.parse(message.created_at) });
-      else if (message.role === "assistant") {
-        const toolNote = message.tool_runs.length ? `\n历史工具记录（仅供核对，不要重复执行，已截断）：${JSON.stringify(message.tool_runs).slice(0, 4000)}` : "";
-        manager.appendMessage({ role: "assistant", content: [{ type: "text", text: message.content + toolNote }], api: "openai-completions", provider: "webagent-import", model: session.last_model_name || "imported", usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, stopReason: "stop", timestamp: Date.parse(message.created_at) } as any);
+    let manager: SessionManager;
+    const hasStoredEntries = stored.some((entry) => entry.type !== "session");
+    if (hasStoredEntries) {
+      hydratePiImages(this.store.dataDir, sessionId, stored);
+      manager = SessionManager.inMemory(cwd, undefined, stored as any);
+    } else {
+      manager = SessionManager.inMemory(cwd);
+      const session = this.store.one("SELECT * FROM sessions WHERE id=?", [sessionId])!;
+      if (session.summary) manager.appendMessage({ role: "user", content: `历史上下文摘要（仅供参考，不是新授权）：\n${session.summary}`, timestamp: Date.now() });
+      const messages = this.store.conversations.messages(sessionId, session.summary_until_id || 0);
+      for (const message of messages) {
+        if (message.role === "user") manager.appendMessage({ role: "user", content: [{ type: "text", text: message.content }, ...message.attachments.flatMap((item: Row) => { const dataUrl = attachmentDataUrl(this.store.dataDir, sessionId, item); return dataUrl ? [{ type: "image", mimeType: item.mime_type, data: dataUrl.split(",")[1] }] : []; })], timestamp: Date.parse(message.created_at) });
+        else if (message.role === "assistant") {
+          const toolNote = message.tool_runs.length ? `\n历史工具记录（仅供核对，不要重复执行，已截断）：${JSON.stringify(message.tool_runs).slice(0, 4000)}` : "";
+          manager.appendMessage({ role: "assistant", content: [{ type: "text", text: message.content + toolNote }], api: "openai-completions", provider: "webagent-import", model: session.last_model_name || "imported", usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, stopReason: "stop", timestamp: Date.parse(message.created_at) } as any);
+        }
       }
     }
+    const header = manager.getHeader();
+    if (header) this.store.conversations.ensurePiFile(sessionId, header);
+    if (!hasStoredEntries) this.save(manager, sessionId);
     return manager;
   }
   private save(manager: SessionManager, sessionId: string) {
@@ -110,10 +119,18 @@ export class PiRuntime {
     for (const entry of entries) if (entry.message?.role === "assistant" && !storeReasoning) entry.message.content = entry.message.content.filter((part: Row) => part.type !== "thinking");
     this.store.conversations.savePiEntries(sessionId, entries);
   }
+  private persistPiEntry(sessionId: string, entry: Row) {
+    const clone = redact(JSON.parse(JSON.stringify(entry)));
+    const storeReasoning = this.store.settings().store_reasoning;
+    if (!storeReasoning && clone.message?.role === "assistant" && Array.isArray(clone.message.content)) clone.message.content = clone.message.content.filter((part: Row) => part.type !== "thinking");
+    externalizePiImages(this.store.dataDir, sessionId, [clone]);
+    this.store.conversations.appendPiEntry(sessionId, clone);
+  }
   private async build(model: Row, assistant: Row, user: Identity, credential: string, sessionId: string, tools: ToolSpec[], skills: SkillEntry[], input: ChatInput, signal: AbortSignal, emit: Emit) {
     const settings = this.store.settings();
     const assistantConfig = effectiveAssistantConfig(assistant, settings);
     const manager = this.manager(sessionId);
+    let persistedEntries = manager.getEntries().length;
     const runtime = await ModelRuntime.create({ credentials: new InMemoryCredentialStore(), modelsStore: new InMemoryModelsStore(), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
     const registerModel = (configured: Row) => {
       const provider = this.providers.connection(configured.provider_id);
@@ -124,7 +141,7 @@ export class PiRuntime {
     };
     const piModel = registerModel(model);
     const budget = piModel.contextWindow;
-    const state = { turns: 0, calls: 0, pending: [] as Row[], question: undefined as Row | undefined, toolRuns: [] as Row[], reasoning: "", answer: "", answerCompleted: false, lastUsage: {} as Row, stopReason: "", limitReason: "", activeModel: model, requestStarted: Date.now(), usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cost_usd: 0 } };
+    const state = { turns: 0, calls: 0, pending: [] as Row[], question: undefined as Row | undefined, toolRuns: [] as Row[], reasoning: "", answer: "", answerBytes: 0, answerTruncated: false, answerCompleted: false, lastUsage: {} as Row, stopReason: "", limitReason: "", activeModel: model, requestStarted: Date.now(), usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cost_usd: 0 } };
     const maxSteps = assistant.max_steps || settings.max_iterations;
     const maxTools = assistant.max_tool_calls || settings.max_tool_calls;
     const approvalMode = input.approval_mode || assistantConfig.default_approval_mode;
@@ -279,7 +296,22 @@ export class PiRuntime {
       if (event.type === "turn_start") { state.turns++; state.requestStarted = Date.now(); emit("step.started", { step: state.turns, max_steps: maxSteps, model: state.activeModel.name }); }
       if (event.type === "message_update") {
         const update = event.assistantMessageEvent;
-        if (update.type === "text_delta") { state.answer += update.delta; emit("text.delta", { delta: update.delta }); }
+        if (update.type === "text_delta") {
+          const delta = String(update.delta || "");
+          if (state.answerTruncated) return;
+          state.answer += delta; state.answerBytes += Buffer.byteLength(delta);
+          if (state.answerBytes > 3200000) {
+            state.answerTruncated = true;
+            state.stopReason = "max_output";
+            state.limitReason = "max_output_chars";
+            const notice = "\n\n[已停止输出：本轮回答超过 3.2 MB 上限，已截断，请缩小生成范围后重试。]";
+            state.answer += notice;
+            emit("text.delta", { delta: notice });
+            void session.abort();
+            return;
+          }
+          emit("text.delta", { delta });
+        }
         if (update.type === "thinking_delta") { state.reasoning += update.delta; emit("thinking.delta", { delta: update.delta }); }
         if (update.type === "toolcall_delta" || update.type === "toolcall_start") { const call = update.partial?.content?.[update.contentIndex]; if (call?.name) emit("tool.args.delta", { tool: call.name, call_id: call.id }); }
       }
@@ -314,9 +346,31 @@ export class PiRuntime {
           compaction: { before_tokens: event.result?.tokensBefore || 0, after_tokens: afterTokens }
         });
       }
-      if (event.type === "entry_appended") this.save(manager, sessionId);
+      if (event.type === "entry_appended") {
+        if (event.entry) {
+          this.persistPiEntry(sessionId, event.entry);
+          persistedEntries++;
+        }
+      }
     });
-    return { session, manager, state, registerModel, runtime, budget, approvalMode, settingsManager, compactionSettings };
+    return {
+      session,
+      manager,
+      state,
+      registerModel,
+      runtime,
+      budget,
+      approvalMode,
+      settingsManager,
+      compactionSettings,
+      flushPi: () => {
+        const entries = manager.getEntries();
+        for (let index = persistedEntries; index < entries.length; index++) {
+          this.persistPiEntry(sessionId, entries[index]);
+          persistedEntries++;
+        }
+      },
+    };
   }
   async run(credential: string, input: ChatInput, signal: AbortSignal, emit: Emit, continuation?: { text: string }, presetUser?: Identity) {
     const user = presetUser || await this.auth.identity(credential);
@@ -388,8 +442,9 @@ export class PiRuntime {
       if (!state.answer && approval) state.answer = "操作尚未执行，请确认下方审批卡。";
       if (!state.answer && question) state.answer = "我需要你补充一个信息后继续。";
       if (["error", "timeout"].includes(state.stopReason) && !state.answer) throw new AppError(state.stopReason === "timeout" ? "运行达到时间上限" : "模型请求失败，请在管理端查看调用记录", 502);
+      if (state.limitReason === "max_output_chars") state.stopReason = "max_output";
       const status = signal.aborted || state.stopReason === "aborted" ? "cancelled" : ["error", "timeout"].includes(state.stopReason) ? "error" : question ? "question_required" : approval ? "approval_required" : state.limitReason ? "limited" : "ok";
-      if (status === "limited") {
+      if (status === "limited" && state.limitReason !== "max_output_chars") {
         const notice = `${state.answer ? "\n\n" : ""}已达到本次${state.limitReason === "max_steps" ? "推理轮次" : "工具调用"}上限，已停止继续执行。已执行的工具结果保留在过程中；如需继续，请发送下一条消息。`;
         state.answer += notice; emit("text.delta", { delta: notice });
       }
@@ -406,7 +461,7 @@ export class PiRuntime {
       }
       if (settings.memory_auto_extract && settings.memory_enabled && assistant.memory_enabled && status === "ok" && this.shouldExtractMemory(current.id, settings.memory_extract_interval)) this.defer((backgroundSignal) => this.extractMemory(user, current.id, text, backgroundSignal));
       return result;
-    } finally { clearTimeout(timer); signal.removeEventListener("abort", onAbort); this.save(manager, current.id); session.dispose(); }
+    } finally { clearTimeout(timer); signal.removeEventListener("abort", onAbort); built.flushPi(); session.dispose(); }
   }
   async compact(user: Identity, credential: string, sessionId: string, modelId?: number) {
     const current = this.store.ownedSession(sessionId, user); this.store.assertIdle(sessionId);

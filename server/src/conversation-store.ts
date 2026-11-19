@@ -35,6 +35,51 @@ export class ConversationStore {
     return path.join(this.root, `${id}.json`);
   }
 
+  private piFile(sessionId: string) {
+    const id = String(sessionId || "");
+    if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)) throw new AppError("会话 ID 无效", 422);
+    return path.join(this.root, `${id}.pi.jsonl`);
+  }
+
+  private readPiFile(sessionId: string): Row[] {
+    const file = this.piFile(sessionId);
+    if (!fs.existsSync(file)) return [];
+    try {
+      return fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.trim()).map((line) => {
+        try { return JSON.parse(line) as Row; }
+        catch { throw new Error("pi jsonl 行损坏"); }
+      });
+    } catch (error) {
+      throw new AppError(`PI 会话文件损坏：${sessionId}（${error instanceof Error ? error.message : "无法读取"}）`, 500);
+    }
+  }
+
+  private writePiFile(sessionId: string, entries: Row[]) {
+    fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+    const target = this.piFile(sessionId);
+    const temporary = `${target}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(temporary, entries.map((entry) => JSON.stringify(entry)).join("\n") + (entries.length ? "\n" : ""), { mode: 0o600 });
+    fs.renameSync(temporary, target);
+  }
+
+  ensurePiFile(sessionId: string, header?: Row) {
+    if (fs.existsSync(this.piFile(sessionId))) return;
+    const legacy = this.read(sessionId).pi_entries;
+    if (legacy.length) {
+      this.writePiFile(sessionId, legacy);
+      const data = this.read(sessionId);
+      data.pi_entries = [];
+      this.write(sessionId, data);
+    } else if (header) {
+      this.writePiFile(sessionId, [header]);
+    }
+  }
+
+  appendPiEntry(sessionId: string, entry: Row) {
+    fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+    fs.appendFileSync(this.piFile(sessionId), `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+  }
+
   private empty(): ConversationFile {
     return { version: 1, next_id: 1, messages: [], pi_entries: [] };
   }
@@ -119,10 +164,12 @@ export class ConversationStore {
     data.next_id = 1;
     data.pi_entries = [];
     this.write(sessionId, data);
+    fs.rmSync(this.piFile(sessionId), { force: true });
   }
 
   delete(sessionId: string) {
     fs.rmSync(this.file(sessionId), { force: true });
+    fs.rmSync(this.piFile(sessionId), { force: true });
   }
 
   count(sessionId: string) {
@@ -142,16 +189,22 @@ export class ConversationStore {
   }
 
   piEntries(sessionId: string) {
+    const file = this.piFile(sessionId);
+    if (fs.existsSync(file)) return this.readPiFile(sessionId);
     return this.read(sessionId).pi_entries;
   }
 
   savePiEntries(sessionId: string, entries: Row[]) {
+    this.writePiFile(sessionId, entries);
     const data = this.read(sessionId);
-    data.pi_entries = entries;
-    this.write(sessionId, data);
+    if (data.pi_entries.length) {
+      data.pi_entries = [];
+      this.write(sessionId, data);
+    }
   }
 
   clearPiEntries(sessionId: string) {
+    fs.rmSync(this.piFile(sessionId), { force: true });
     const data = this.read(sessionId);
     if (!data.pi_entries.length) return;
     data.pi_entries = [];
@@ -168,15 +221,18 @@ export class ConversationStore {
           changed = true;
         }
       }
-      for (const entry of data.pi_entries) {
+      if (changed) this.write(sessionId, data);
+      const entries = this.piEntries(sessionId);
+      let entriesChanged = false;
+      for (const entry of entries) {
         if (entry.message?.role !== "assistant" || !Array.isArray(entry.message.content)) continue;
         const content = entry.message.content.filter((part: Row) => part.type !== "thinking");
         if (content.length !== entry.message.content.length) {
           entry.message.content = content;
-          changed = true;
+          entriesChanged = true;
         }
       }
-      if (changed) this.write(sessionId, data);
+      if (entriesChanged) this.savePiEntries(sessionId, entries);
     }
   }
 
