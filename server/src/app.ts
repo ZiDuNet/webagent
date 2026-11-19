@@ -19,11 +19,19 @@ import { SkillLibrary } from "./skill-library.js";
 import { adminRoutes } from "./admin-routes.js";
 import { chatRoutes } from "./chat-routes.js";
 import { voiceRoutes } from "./voice.js";
+import { SystemLogs } from "./system-logs.js";
 import { AppError, type IdentityAdapter, type ToolSpec } from "./types.js";
 
 export interface AppOptions { store?: Store; identityAdapter?: IdentityAdapter; tools?: ToolSpec[]; staticUi?: boolean; serveAdmin?: boolean; serveChat?: boolean; logger?: boolean; warmCatalogue?: boolean }
 export async function createWebAgent(options: AppOptions = {}) {
-  const app = Fastify({ logger: options.logger ?? true, bodyLimit: 19000000, requestTimeout: 120000, logController: new LogController({ disableRequestLogging: true }) });
+  const logs = new SystemLogs();
+  logs.captureConsole();
+  const app = Fastify({
+    logger: options.logger === false ? false : ({ level: process.env.WEBAGENT_LOG_LEVEL || "info", stream: logs.captureStream() } as any),
+    bodyLimit: 19000000,
+    requestTimeout: 120000,
+    logController: new LogController({ disableRequestLogging: true }),
+  });
   const store = options.store || new Store(); await store.initialize();
   const skills = new SkillLibrary(store.dataDir);
   skills.initialize(store);
@@ -38,6 +46,9 @@ export async function createWebAgent(options: AppOptions = {}) {
       const allowAnyOrigin = allowed.includes("*");
       if (!allowAnyOrigin && origin.host !== request.headers.host && !allowed.includes(origin.origin)) throw new AppError("跨站写入请求被拒绝，请使用同源 API 代理", 403);
     }
+  });
+  app.addHook("onResponse", async (request, reply) => {
+    if (request.url.startsWith("/api/")) logs.request(request.method, request.url, reply.statusCode, Number(reply.elapsedTime || 0));
   });
   app.setErrorHandler((error: any, request, reply) => {
     if (error instanceof z.ZodError) return reply.code(422).send({ detail: error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join("；") });
@@ -57,7 +68,7 @@ export async function createWebAgent(options: AppOptions = {}) {
   for (const tool of options.tools || []) registry.register(tool);
   for (const tool of publications.tools()) registry.register(tool);
   const runtime = new PiRuntime(store, auth, registry, providers, decision, skills); const runs = new Runs(store, auth, runtime); const core = new CoreMaintenance();
-  const services = { store, auth, skills, registry, providers, decision, speech, publications, runtime, runs, core };
+  const services = { store, auth, skills, registry, providers, decision, speech, publications, runtime, runs, core, logs };
   auth.routes(app); adminRoutes(app, services); chatRoutes(app, services);
   voiceRoutes(app, services);
   app.get("/health", async () => ({ ok: true, service: "webagent-pi", runtime: "pi", version: "2.0.0", node: process.versions.node }));

@@ -13,6 +13,7 @@ import { Publications } from "./publications.js";
 import { Runs } from "./runs.js";
 import { CoreMaintenance } from "./core-maintenance.js";
 import { SkillLibrary } from "./skill-library.js";
+import { SystemLogs } from "./system-logs.js";
 import { AppError, type Row } from "./types.js";
 import { runtimeToolNames } from "./pi-tools.js";
 import { promptDefaults } from "./prompts.js";
@@ -64,8 +65,8 @@ const controlTokenSchema = z.object({
   allowed_origins: z.array(z.union([z.literal("*"), z.string().url().max(500)])).max(20).default([]),
 });
 const api = "/api/control";
-export function adminRoutes(app: FastifyInstance, context: { store: Store; auth: Auth; skills: SkillLibrary; providers: Providers; speech: Speech; decision: Decision; registry: ToolRegistry; publications: Publications; runs: Runs; core: CoreMaintenance }) {
-  const { store, auth, skills, providers, speech, decision, registry, publications, runs, core } = context;
+export function adminRoutes(app: FastifyInstance, context: { store: Store; auth: Auth; skills: SkillLibrary; providers: Providers; speech: Speech; decision: Decision; registry: ToolRegistry; publications: Publications; runs: Runs; core: CoreMaintenance; logs: SystemLogs }) {
+  const { store, auth, skills, providers, speech, decision, registry, publications, runs, core, logs } = context;
   const publicConfig = () => { const { pagepilot_token, ...settings } = store.settings(); return { ...settings, prompt_defaults: promptDefaults, pagepilot_token_set: Boolean(pagepilot_token), pagepilot_token_masked: mask(pagepilot_token ? decrypt(pagepilot_token) : "") }; };
   /** 记忆来自用户手动添加或模型提取；数据库只存 kind，对外补充稳定的 source 语义。 */
   const memoryRow = (row: Row) => ({
@@ -79,6 +80,28 @@ export function adminRoutes(app: FastifyInstance, context: { store: Store; auth:
   });
   // 品牌徽标是公开静态资源，其余 /api/control 接口仍要求管理端登录。
   app.addHook("preHandler", async (request) => { if (request.method === "OPTIONS") return; if (request.url.startsWith(`${api}/`) && !request.url.startsWith(`${api}/auth/`) && !request.url.startsWith(`${api}/brand/`)) auth.admin(request); });
+  app.get(`${api}/system/stream`, async (request, reply) => {
+    reply.hijack();
+    reply.raw.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+      Connection: "keep-alive",
+    });
+    reply.raw.write("retry: 3000\n\n");
+    const send = (event: string, data: unknown) => {
+      if (reply.raw.destroyed || reply.raw.writableLength > 1024 * 1024) { reply.raw.destroy(); return; }
+      reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+    send("logs", { lines: logs.snapshot() });
+    send("stats", logs.stats());
+    const onLine = (line: string) => send("line", { line });
+    logs.on("line", onLine);
+    const statsTimer = setInterval(() => send("stats", logs.stats()), 2000);
+    const heartbeat = setInterval(() => { if (!reply.raw.destroyed) reply.raw.write(": heartbeat\n\n"); }, 15000);
+    const cleanup = () => { logs.off("line", onLine); clearInterval(statsTimer); clearInterval(heartbeat); };
+    reply.raw.on("close", cleanup);
+  });
   app.get(`${api}/config`, async () => publicConfig());
   app.put(`${api}/config`, async (request) => {
     const input = request.body as Row; const values: Row = {};
