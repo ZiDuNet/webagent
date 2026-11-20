@@ -78,7 +78,8 @@ export class ToolRegistry {
       const internal = tool.name === "ask_user";
       const saved = this.setting(tool);
       const sourceTag = tool.source === "pi" ? "原生" : tool.source === "builtin" ? "内置" : tool.source === "mcp" ? "MCP" : tool.source === "http" ? "API" : "业务";
-      return { ...saved, tags: [...new Set([sourceTag, ...(saved.tags || [])])], ...definition, input_schema: tool.parameters, configured: ready, locked: false, blocked_reason: ready ? "" : "尚未配置或连接器已停用，不会提供给模型。", policy_editable: !internal, ...(internal ? { visible: false, selectable: false, default_selected: true, blocked_reason: "交互问答工具；只控制全局启用，不作为用户工具选项。" } : {}) };
+      const blockedReason = ready ? "" : tool.source === "mcp" ? "尚未映射权限（public / permission），不会提供给模型。" : "尚未配置或连接器已停用，不会提供给模型。";
+      return { ...saved, tags: [...new Set([sourceTag, ...(saved.tags || [])])], ...definition, input_schema: tool.parameters, configured: ready, locked: false, blocked_reason: blockedReason, policy_editable: !internal, ...(internal ? { visible: false, selectable: false, default_selected: true, blocked_reason: "交互问答工具；只控制全局启用，不作为用户工具选项。" } : {}) };
     });
     const localOpen = this.localDeploymentEnabled();
     const localReason = localOpen ? "部署已开放本机工具；仍需在此逐项启用。没有沙箱，仅适合受信任单租户部署。" : "部署环境未开放本机工具（WEBAGENT_LOCAL_TOOLS=off）。后台可见但锁定，部署者设为 admin 后才能逐项启用。";
@@ -177,10 +178,11 @@ export class ToolRegistry {
         const metadata: Row = {};
         const description = String(entry.description || "").replace(/\[META\]([\s\S]*?)\[\/META\]/g, (_, text: string) => { for (const part of text.split(";")) { const [key, value] = part.split("="); if (value) metadata[key.trim()] = value.trim(); } return ""; });
         const permission = mapped.permission || metadata.permission;
-        if (!permission && !mapped.public) continue;
+        const open = Boolean(permission) || mapped.public === true;
+        if (!open && !includeUnavailable) continue;
         const prefix = `mcp_${server.id}_${entry.name}`.replace(/[^A-Za-z0-9_-]/g, "_");
         const name = prefix.length <= 64 ? prefix : `${prefix.slice(0, 53)}_${createHash("sha256").update(prefix).digest("hex").slice(0, 10)}`;
-        tools.push({ name, title: entry.title || entry.name, description, permission: permission || "", risk: mapped.risk || metadata.risk || "write", category: server.name, source: "mcp", parameters: entry.inputSchema || { type: "object", properties: {} }, execute: async (args, execution) => {
+        tools.push({ name, title: entry.title || entry.name, description, permission: permission || "", risk: mapped.risk || metadata.risk || "write", category: server.name, source: "mcp", parameters: entry.inputSchema || { type: "object", properties: {} }, available: () => open, execute: async (args, execution) => {
           const fresh = this.store.mcpServer(Number(server.id));
           if (!fresh || fresh.enabled === false) throw new AppError("MCP 连接器已停用", 403);
           const client = await this.connect(fresh, execution);

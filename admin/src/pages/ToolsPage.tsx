@@ -22,6 +22,19 @@ const sourceOptions = [
 const sourceLabel = (source: string) => sourceOptions.find((item) => item.value === source)?.label || source;
 const policy = (row: Row) => !row.visible ? row.default_selected ? "hidden" : "disabled" : row.selectable ? "optional" : "fixed";
 const policyValue = (value: string) => value === "optional" ? { visible: true, selectable: true, default_selected: true } : value === "fixed" ? { visible: true, selectable: false, default_selected: true } : value === "hidden" ? { visible: false, selectable: false, default_selected: true } : { visible: false, selectable: false, default_selected: false };
+type McpPolicy = { mode: "off" | "public" | "permission"; permission: string; risk: "read" | "write" | "delete" };
+const fromToolPolicies = (raw: Row = {}): Record<string, McpPolicy> => Object.fromEntries(Object.entries(raw).map(([name, value]: [string, Row]) => [name, {
+  mode: value.public ? "public" : value.permission ? "permission" : "off",
+  permission: typeof value.permission === "string" ? value.permission : "",
+  risk: value.risk === "write" || value.risk === "delete" ? value.risk : "read",
+}]));
+const toToolPolicies = (map: Record<string, McpPolicy>) => Object.fromEntries(Object.entries(map)
+  .filter(([, value]) => value.mode !== "off")
+  .map(([name, value]) => [name, {
+    ...(value.mode === "public" ? { public: true } : {}),
+    ...(value.mode === "permission" ? { permission: value.permission } : {}),
+    risk: value.risk,
+  }]));
 
 export default function ToolsPage() {
   const resource = useResource<{ items: Row[] }>("/admin/tools");
@@ -44,6 +57,10 @@ export default function ToolsPage() {
   const [tagValues, setTagValues] = useState<string[]>([]);
   const [metaDraft, setMetaDraft] = useState<Row | null>(null);
   const [metaForm] = Form.useForm();
+  const [mcpTools, setMcpTools] = useState<Row[]>([]);
+  const [policies, setPolicies] = useState<Record<string, McpPolicy>>({});
+  const [autoTest, setAutoTest] = useState(true);
+  const [testing, setTesting] = useState(false);
   const transport = Form.useWatch("transport", form);
   const allTools = useMemo(() => resource.data?.items || [], [resource.data]);
   const allTags = useMemo(() => [...new Set(allTools.flatMap((item) => Array.isArray(item.tags) ? item.tags : []).filter(Boolean))].sort((left, right) => left.localeCompare(right, "zh-CN")), [allTools]);
@@ -71,17 +88,67 @@ export default function ToolsPage() {
   };
   const edit = (type: "http" | "mcp", row: Row = {}) => {
     setDraft({ type, row }); setError(""); form.resetFields();
-    if (type === "http") form.setFieldsValue({ enabled: row.enabled ?? false, risk: "read", method: "GET", ...row, headers_json: JSON.stringify(row.headers || {}, null, 2), schema_json: JSON.stringify(row.input_schema || { type: "object", properties: {} }, null, 2) });
-    else form.setFieldsValue({ enabled: row.enabled ?? false, transport: "http", ...row, ...row.config, headers_json: "", env_json: "", args_json: JSON.stringify(row.config?.args || []), policies_json: JSON.stringify(row.config?.tool_policies || {}, null, 2), credential_names: (row.config?.credential_names || []).join(", ") });
+    if (type === "http") {
+      setMcpTools([]); setPolicies({});
+      form.setFieldsValue({ enabled: row.enabled ?? false, risk: "read", method: "GET", ...row, headers_json: JSON.stringify(row.headers || {}, null, 2), schema_json: JSON.stringify(row.input_schema || { type: "object", properties: {} }, null, 2) });
+    } else {
+      const cached = Array.isArray(row.config?.cached_tools) ? row.config.cached_tools : [];
+      setMcpTools(cached);
+      setPolicies(fromToolPolicies(row.config?.tool_policies || {}));
+      form.setFieldsValue({ enabled: row.enabled ?? false, transport: "http", ...row, ...row.config, headers_json: "", env_json: "", args_json: JSON.stringify(row.config?.args || []), credential_names: (row.config?.credential_names || []).join(", ") });
+    }
   };
   const save = async (values: Row) => {
     if (!draft) return;
     setSaving(true); setError("");
     try {
-      const input = draft.type === "http" ? { ...values, headers: JSON.parse(values.headers_json || "{}"), input_schema: JSON.parse(values.schema_json || "{}") } : { name: values.name, enabled: values.enabled, transport: values.transport, config: { url: values.url, command: values.command, args: JSON.parse(values.args_json || "[]"), headers: values.headers_json?.trim() ? JSON.parse(values.headers_json) : {}, env: values.env_json?.trim() ? JSON.parse(values.env_json) : {}, forward_user_token: values.forward_user_token || false, tool_policies: JSON.parse(values.policies_json || "{}") } };
-      await controlRequest(`/admin/${draft.type === "http" ? "dynamic-tools" : "mcp-servers"}${draft.row.id ? `/${draft.row.id}` : ""}`, input, draft.row.id ? "PUT" : "POST");
-      setDraft(null); await refresh();
+      const httpInput = { ...values, headers: JSON.parse(values.headers_json || "{}"), input_schema: JSON.parse(values.schema_json || "{}") };
+      const mcpInput = { name: values.name, enabled: values.enabled, transport: values.transport, config: { url: values.url, command: values.command, args: JSON.parse(values.args_json || "[]"), headers: values.headers_json?.trim() ? JSON.parse(values.headers_json) : {}, env: values.env_json?.trim() ? JSON.parse(values.env_json) : {}, forward_user_token: values.forward_user_token || false, tool_policies: toToolPolicies(policies) } };
+      if (draft.type === "mcp" && !draft.row.id && autoTest) {
+        const created = await controlRequest<Row>(`/admin/mcp-servers`, mcpInput);
+        setDraft({ type: "mcp", row: created });
+        await refresh();
+        setNotice("连接器已保存，正在拉取工具目录…");
+        try {
+          const result = await controlRequest<Row>(`/admin/mcp-servers/${created.id}/test`, {});
+          const tools = Array.isArray(result.tools) ? result.tools : [];
+          setMcpTools(tools);
+          setPolicies(Object.fromEntries(tools.map((tool: Row) => [tool.name, { mode: "off" as const, permission: "", risk: "read" as const }])));
+          setNotice(`连接器已保存，拉取到 ${tools.length} 个工具；完成权限映射后再次保存即可。`);
+        } catch (failure) {
+          setError(`连接器已保存，但拉取工具失败：${apiErrorMessage(failure)}`);
+        }
+      } else {
+        await controlRequest(`/admin/${draft.type === "http" ? "dynamic-tools" : "mcp-servers"}${draft.row.id ? `/${draft.row.id}` : ""}`, draft.type === "http" ? httpInput : mcpInput, draft.row.id ? "PUT" : "POST");
+        setDraft(null); await refresh();
+      }
     } catch (failure) { setError(apiErrorMessage(failure)); } finally { setSaving(false); }
+  };
+  const setPolicyForTool = (name: string, patch: Partial<McpPolicy>) => setPolicies((previous) => {
+    const current = previous[name] || { mode: "off" as const, permission: "", risk: "read" as const };
+    return { ...previous, [name]: { ...current, ...patch } };
+  });
+  const testDraftMcp = async () => {
+    if (!draft || draft.type !== "mcp" || !draft.row.id) return;
+    setTesting(true); setError("");
+    try {
+      const result = await controlRequest<Row>(`/admin/mcp-servers/${draft.row.id}/test`, {});
+      const tools = Array.isArray(result.tools) ? result.tools : [];
+      setMcpTools(tools);
+      setPolicies((previous) => Object.fromEntries(tools.map((tool: Row) => [tool.name, previous[tool.name] || { mode: "off" as const, permission: "", risk: "read" as const }])));
+      setNotice(result.message || `已拉取 ${tools.length} 个工具；未映射的工具不会开放。`);
+      await mcp.refresh();
+    } catch (failure) { setError(apiErrorMessage(failure)); } finally { setTesting(false); }
+  };
+  const renderMcpTools = (row: Row) => {
+    const tools: Row[] = Array.isArray(row.config?.cached_tools) ? row.config.cached_tools : [];
+    const policiesRaw: Row = row.config?.tool_policies || {};
+    if (!tools.length) return <div className="control-muted">尚未同步工具目录，点击「测试 / 同步」拉取。</div>;
+    return <Table<Row> rowKey="name" size="small" pagination={false} dataSource={tools} columns={[
+      { title: "工具", dataIndex: "name", width: 220, render: (value, item: Row) => <div><strong>{item.title || value}</strong><div className="control-muted">{value}</div></div> },
+      { title: "描述", dataIndex: "description", ellipsis: true, render: (value) => <span className="control-muted">{value || "—"}</span> },
+      { title: "映射", width: 160, render: (_, item: Row) => { const p = policiesRaw[item.name]; return p?.public ? <Tag color="green">公开</Tag> : p?.permission ? <Tag color="blue">权限码：{p.permission}</Tag> : <Tag>未映射</Tag>; } },
+    ]} />;
   };
   const saveTags = async () => {
     if (!tagDraft) return;
@@ -146,10 +213,10 @@ export default function ToolsPage() {
       { key: "mcp", label: "MCP 连接器", children: <>
         <div className="control-actions" style={{ marginBottom: 18 }}><Button type="primary" icon={<Plus size={15} />} onClick={() => edit("mcp")}>新增 MCP</Button><Button onClick={() => setImporting(true)}>导入 JSON</Button><span className="control-muted">推荐远端 HTTP / SSE；stdio 默认禁止启动本机进程。</span></div>
         <p className="control-muted">先测试并同步目录，再为工具映射 permission 或 public；未映射的工具不会开放。</p>
-        <PageState {...mcp}><Table rowKey="id" dataSource={mcp.data?.items} scroll={{ x: 700 }} columns={[
+        <PageState {...mcp}><Table rowKey="id" dataSource={mcp.data?.items} scroll={{ x: 700 }} expandable={{ expandedRowRender: renderMcpTools }} columns={[
           { title: "连接器", dataIndex: "name" },
           { title: "协议", dataIndex: "transport", render: (value) => <Tag>{value}</Tag> },
-          { title: "已发现工具", render: (_, row) => row.config.cached_tools?.length || 0 },
+          { title: "已发现工具", render: (_, row) => <span>{(row.config.cached_tools?.length || 0)}（点击行展开查看）</span> },
           { title: "凭据", render: (_, row) => row.config.has_secrets ? <Tag color="green">已加密保存</Tag> : "未配置" },
           { title: "操作", render: (_, row) => <Space><Button size="small" icon={<FlaskConical size={14} />} onClick={() => void act(async () => { const result = await controlRequest<Row>(`/admin/mcp-servers/${row.id}/test`, {}); setNotice(result.message); await refresh(); })}>测试 / 同步</Button><Button type="text" icon={<Pencil size={15} />} aria-label="编辑 MCP" onClick={() => edit("mcp", row)} /><Popconfirm title="删除 MCP 连接器？" onConfirm={() => act(async () => { await controlRequest(`/admin/mcp-servers/${row.id}`, undefined, "DELETE"); await refresh(); })}><Button type="text" danger icon={<Trash2 size={15} />} aria-label="删除 MCP" /></Popconfirm></Space> },
         ]} /></PageState>
@@ -158,6 +225,7 @@ export default function ToolsPage() {
     ]} />
     <Modal open={draft !== null} title={`${draft?.row.id ? "编辑" : "新增"}${draft?.type === "http" ? " HTTP 工具" : " MCP 连接器"}`} width={820} onCancel={() => setDraft(null)} onOk={() => form.submit()} confirmLoading={saving} okText="保存" cancelText="取消">
       {error && <Alert title={error} type="error" showIcon style={{ marginBottom: 18 }} />}
+      {notice && !error && draft?.type === "mcp" && <Alert type="success" showIcon message={notice} closable onClose={() => setNotice("")} style={{ marginBottom: 18 }} />}
       <Form form={form} layout="vertical" onFinish={save}>
         <Form.Item name="name" label={draft?.type === "http" ? "工具标识（英文）" : "连接器名称"} rules={[{ required: true }]}><Input /></Form.Item>
         {draft?.type === "http" ? <>
@@ -171,7 +239,23 @@ export default function ToolsPage() {
           <Form.Item name="transport" label="传输方式"><Select options={[{ value: "http", label: "Streamable HTTP" }, { value: "sse", label: "SSE（兼容旧服务）" }, { value: "stdio", label: "stdio（默认禁止，需部署者允许）" }]} /></Form.Item>
           {transport === "stdio" ? <><Form.Item name="command" label="可执行命令" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="args_json" label="参数数组 JSON"><Input.TextArea rows={2} /></Form.Item><Form.Item name="env_json" label="环境变量 JSON（加密保存）"><Input.TextArea rows={3} /></Form.Item></> : <Form.Item name="url" label="MCP 地址" rules={[{ required: true }]}><Input placeholder="https://example.com/mcp" /></Form.Item>}
           <Form.Item name="forward_user_token" label="转发当前业务 Token" valuePropName="checked" extra="仅向受信任的业务 MCP 开启，第三方 MCP 通常使用自己的服务密钥。"><Switch /></Form.Item>
-          <Form.Item name="policies_json" label="工具权限映射 JSON" extra={'例如 {"search":{"public":true,"risk":"read"},"update":{"permission":"record:update","risk":"write"}}'}><Input.TextArea rows={5} spellCheck={false} /></Form.Item>
+          <Form.Item label="工具权限映射">
+            <div className="control-actions" style={{ marginBottom: 8 }}>
+              <Button size="small" icon={<FlaskConical size={14} />} loading={testing} disabled={!draft?.row.id} onClick={() => void testDraftMcp()}>测试 / 同步工具</Button>
+              <label className="control-muted" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>保存后自动拉取 <Switch size="small" checked={autoTest} onChange={setAutoTest} /></label>
+            </div>
+            {mcpTools.length ? (
+              <Table rowKey="name" size="small" pagination={false} dataSource={mcpTools} columns={[
+                { title: "工具", dataIndex: "name", width: 200, render: (value, item) => <div><strong>{item.title || value}</strong><div className="control-muted">{value}</div><Tooltip title={item.description}><div className="control-muted" style={{ maxWidth: 195, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.description}</div></Tooltip></div> },
+                { title: "开放方式", width: 130, render: (_, item) => <Select size="small" style={{ width: 120 }} value={policies[item.name]?.mode || "off"} onChange={(value) => setPolicyForTool(item.name, { mode: value as McpPolicy["mode"] })} options={[{ value: "off", label: "不开放" }, { value: "public", label: "公开" }, { value: "permission", label: "权限码" }]} /> },
+                { title: "权限码", width: 170, render: (_, item) => <Input size="small" disabled={(policies[item.name]?.mode || "off") !== "permission"} value={policies[item.name]?.permission || ""} onChange={(event) => setPolicyForTool(item.name, { permission: event.target.value })} placeholder="record:read" /> },
+                { title: "风险", width: 130, render: (_, item) => <Select size="small" style={{ width: 120 }} value={policies[item.name]?.risk || "read"} onChange={(value) => setPolicyForTool(item.name, { risk: value as McpPolicy["risk"] })} options={[{ value: "read", label: "只读" }, { value: "write", label: "写入" }, { value: "delete", label: "删除" }]} /> },
+              ]} />
+            ) : (
+              <Alert type="info" showIcon message={draft?.row.id ? "尚未同步工具目录，点击上方「测试 / 同步工具」拉取。" : "新连接器保存后会自动拉取工具目录，再逐条配置开放方式。"} />
+            )}
+            <div className="control-muted" style={{ marginTop: 6 }}>未开放的工具不会进入模型上下文；「公开」对所有端可用，「权限码」只对具备该码的业务身份可用。</div>
+          </Form.Item>
         </>}
           <Form.Item name="headers_json" label={draft?.type === "mcp" ? "请求头 JSON（加密保存，留空保留已存密钥）" : "附加请求头 JSON"} extra={draft?.type === "http" ? "支持 ${user.id}、${session.id}；不允许覆盖 Authorization。" : "填写后会与已存密钥合并覆盖；留空保留已存密钥。例如 Authorization: Bearer …"}><Input.TextArea rows={3} spellCheck={false} /></Form.Item>
         <Form.Item name="enabled" label="启用连接器" valuePropName="checked"><Switch /></Form.Item>
