@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Segmented, Space, Switch, Tag } from "antd";
-import { Activity, ArrowDown, ArrowUp, Cpu, Database, Gauge, Pause, Play, Trash2, Wifi } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, Cpu, Database, Gauge, HardDrive, Pause, Play, Trash2, Wifi } from "lucide-react";
 import { controlBase, controlToken } from "../api/pagepilot";
 import { PageHeading } from "./shared";
 import "./SystemLogsPage.css";
@@ -12,6 +12,7 @@ interface Stats {
   process_cpu_percent: number;
   memory: { total: number; used: number; free: number; percent: number; rss: number; heap_used: number; heap_total: number };
   network: { rx_sec: number; tx_sec: number; rx_total: number; tx_total: number; interfaces: number };
+  disk: { volumes: { mount: string; total: number; used: number; free: number; percent: number }[] };
   uptime: number;
   process_uptime: number;
   metrics_scope?: { cpu: "container" | "host"; memory: "container" | "host"; network: "container" | "host" };
@@ -169,6 +170,11 @@ export default function SystemLogsPage() {
           <header><Database size={16} /> 内存</header>
           <div className="sys-value">{stats ? `${stats.memory.percent.toFixed(1)}%` : "—"}</div>
           <div className="sys-sub">已用 {stats ? formatBytes(stats.memory.used) : "—"} / {stats ? formatBytes(stats.memory.total) : "—"} · RSS {stats ? formatBytes(stats.memory.rss) : "—"}</div>
+        </section>
+        <section className="control-card sys-card">
+          <header><HardDrive size={16} /> 磁盘</header>
+          <div className="sys-value">{stats?.disk ? `${stats.disk.volumes[0]?.percent.toFixed(1) ?? "—"}%` : "—"}</div>
+          <div className="sys-sub">数据卷 {stats ? formatBytes(stats.disk.volumes[0]?.used) : "—"} / {stats ? formatBytes(stats.disk.volumes[0]?.total) : "—"}{stats?.disk.volumes[1] ? ` · 系统盘 ${stats.disk.volumes[1].percent.toFixed(0)}%` : ""}</div>
         </section>
         <section className="control-card sys-card">
           <header><Wifi size={16} /> 网络</header>

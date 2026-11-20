@@ -134,6 +134,16 @@ function round(value: number, digits = 1) {
   return Math.round(value * factor) / factor;
 }
 
+function diskUsage(mount: string) {
+  try {
+    const stat = fs.statfsSync(mount);
+    const total = stat.blocks * stat.bsize;
+    const free = stat.bavail * stat.bsize;
+    const used = Math.max(0, total - free);
+    return { mount, total, used, free, percent: total > 0 ? round((used / total) * 100) : 0 };
+  } catch { return null; }
+}
+
 function readFileLines(file: string) {
   try { return fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.trim()); } catch { return []; }
 }
@@ -363,6 +373,11 @@ export class SystemLogs extends EventEmitter {
       this.previousNet = { rx: net.rx, tx: net.tx, at };
     }
 
+    const dataVolume = diskUsage(config.dataDir);
+    const rootVolume = diskUsage("/");
+    const sameVolume = dataVolume && rootVolume && dataVolume.total === rootVolume.total && dataVolume.free === rootVolume.free;
+    const volumes = [dataVolume, ...(sameVolume || !rootVolume ? [] : [rootVolume])].filter(Boolean);
+
     return {
       at: Date.now(),
       node: process.versions.node,
@@ -384,6 +399,7 @@ export class SystemLogs extends EventEmitter {
         heap_total: processMemory.heapTotal,
       },
       network: { rx_sec: rxSec, tx_sec: txSec, rx_total: rxTotal, tx_total: txTotal, interfaces },
+      disk: { volumes },
       uptime: Math.round(os.uptime()),
       process_uptime: Math.round(process.uptime()),
       metrics_scope: { cpu: cpuScope, memory: memoryScope, network: "container" },
